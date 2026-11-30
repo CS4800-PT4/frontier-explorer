@@ -12,7 +12,9 @@ gazebo-sim/
 ├── setup/                             # One-time install, workspace build, and world staging
 │   ├── 1_sudo_install.sh
 │   ├── 2_user_setup.sh
-│   └── warehouse_setup.sh
+│   ├── warehouse_setup.sh
+│   ├── jetson_setup.sh                # Jetson only: installs the sim in ~/jetson-sim
+│   └── jetson_env.sh
 ├── scripts/                           # Interactive demos and runtime control helpers
 │   ├── demo.sh
 │   ├── demo_stop.sh
@@ -20,7 +22,8 @@ gazebo-sim/
 │   ├── frontier_go.sh
 │   ├── kill_all.sh
 │   ├── launch_all.sh
-│   └── restart_planner.sh
+│   ├── restart_planner.sh
+│   └── jetson_run.sh                  # Jetson only: runs any sim script in ~/jetson-sim
 ├── tests/                             # Automated headless and smoke test runners
 │   ├── smoke.sh
 │   ├── e2e_test.sh
@@ -80,6 +83,45 @@ bash gazebo-sim/setup/2_user_setup.sh
 - `launch/offboard_control_test.py` — Patched PX4 offboard takeoff bridge reference node.
 - `worlds/default_warehouse.sdf` — Warehouse Gazebo world.
 - `worlds/ego.sdf` — Compact EGO obstacle test world.
+
+## Running the sim on the Jetson
+
+The same sim runs on the Jetson Orin Nano, for testing the full stack on the real computer or as a
+backup demo. It gets its own home folder, `~/jetson-sim`, so its PX4, px4_msgs, EGO and px4_ego
+builds don't touch the drone build. That matters because the sim needs a newer px4_msgs than the
+drone's PX4 1.15, and with the repo in your home folder both would use `~/ros2_ws`.
+
+`jetson_setup.sh` does the prerequisites above for you (Gazebo Harmonic apt repo, PX4 SITL at the
+tested commit 860aca9864, px4_msgs d49263b, the XRCE agent if `02_build.sh` hasn't installed it),
+builds with 2 jobs so the 8 GB board doesn't run out of memory, uses the apt MAVROS the drone setup
+already installed, then runs `1_sudo_install.sh` and `2_user_setup.sh`.
+
+Install once (about 1.5 to 2 hours, needs about 30 GB free and a monitor plugged in). ROS has to be
+installed first (`uav-explorer/jetson-runner/01_sudo_install.sh`):
+
+```bash
+bash gazebo-sim/setup/jetson_setup.sh 2>&1 | tee ~/jetson_sim_setup.log
+```
+
+Then run every sim script through `jetson_run.sh`. It copies the repo to
+`~/jetson-sim/frontier-explorer` and runs it from there, so the sim's build of
+`uav_frontier_exploration` stays out of the drone's `install/`:
+
+```bash
+bash gazebo-sim/scripts/jetson_run.sh gazebo-sim/tests/e2e_test.sh 4.0 2.0   # headless check, ~3 min
+bash gazebo-sim/scripts/jetson_run.sh gazebo-sim/scripts/frontier_demo.sh    # Gazebo + RViz on the monitor
+bash gazebo-sim/scripts/jetson_run.sh gazebo-sim/scripts/frontier_go.sh 5    # second terminal
+bash gazebo-sim/scripts/jetson_run.sh gazebo-sim/scripts/demo_stop.sh
+bash gazebo-sim/scripts/jetson_run.sh                                        # a shell in the sim env
+```
+
+| Problem | Fix |
+|---|---|
+| Build killed partway (out of memory) | Re-run setup with `MAKEFLAGS=-j1`. Check swap with `free -h` |
+| `ros-humble-ros-gzharmonic is not available` | Send the log; the depth bridge needs it |
+| Gazebo or RViz window doesn't open | Run from a terminal on the Jetson's own desktop, not SSH |
+| The sim is slow or EGO says "odom or depth lost" | Close other apps, or use `GZ_HEADLESS=1` |
+| Remove the sim | `rm -rf ~/jetson-sim`. The drone build isn't affected |
 
 ## MAVROS & Micro XRCE-DDS connection settings
 

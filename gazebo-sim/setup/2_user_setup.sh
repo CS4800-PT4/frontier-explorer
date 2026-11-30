@@ -32,11 +32,18 @@ apply_patches() {  # repo_dir patch_subdir
 pip3 install --user -q "numpy<2"
 
 # --- MAVROS from source (ros-humble-mavros binary is missing from the ROS apt repo) ---
-mkdir -p ~/mavros_ws/src
-clone --depth 1 --branch 2.15.1 https://github.com/mavlink/mavros.git ~/mavros_ws/src/mavros
-# mavros_msgs comes from apt (2.15.1); skip tests/examples
-touch ~/mavros_ws/src/mavros/{mavros_msgs,test_mavros,mavros_examples}/COLCON_IGNORE
-( cd ~/mavros_ws && MAKEFLAGS=-j6 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF )
+if [ "${MAVROS_FROM_APT:-0}" = 1 ]; then
+  # Jetson (jetson_setup.sh): MAVROS is already installed from apt by the drone setup.
+  # The sim scripts still source ~/mavros_ws/install/setup.bash, so leave an empty one.
+  mkdir -p ~/mavros_ws/install
+  echo "# MAVROS comes from apt (/opt/ros/humble)" > ~/mavros_ws/install/setup.bash
+else
+  mkdir -p ~/mavros_ws/src
+  clone --depth 1 --branch 2.15.1 https://github.com/mavlink/mavros.git ~/mavros_ws/src/mavros
+  # mavros_msgs comes from apt (2.15.1); skip tests/examples
+  touch ~/mavros_ws/src/mavros/{mavros_msgs,test_mavros,mavros_examples}/COLCON_IGNORE
+  ( cd ~/mavros_ws && MAKEFLAGS=${MAKEFLAGS:--j6} colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF )
+fi
 
 # --- Sim repo (patched: ego world default, optional headless Gazebo, world/spawn selection) ---
 clone https://github.com/DongnanHu6556/ego-planner-ros2-sim.git ~/ego-planner-ros2-sim
