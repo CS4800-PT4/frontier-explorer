@@ -49,7 +49,7 @@ restore_param() {  # name file
 cleanup() {
   restore_param NAV_DLL_ACT $DLL_FILE
   restore_param COM_OF_LOSS_T $OFL_FILE
-  pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"
+  pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"; pkill -f "[l]ib/sim_frontier_exploration/sim_exploration_manager"; pkill -f "[r]un sim_frontier_exploration sim_exploration_manager"
   pkill -f "[p]x4_sitl_ros2.launch"; pkill -f "[s]ingle_uav_gazebo.launch"; pkill -f "[o]ffboard_control_test"
   pkill -9 -f "[g]z sim"; pkill -f "[m]avros_node"; pkill -f "[M]icroXRCEAgent"; pkill -f "[b]in/px4 "
   pkill -f "[e]go_planner_node"; pkill -f "[t]raj_server"; pkill -f "[d]epth_gz_bridge"; pkill -f "[p]arameter_bridge"

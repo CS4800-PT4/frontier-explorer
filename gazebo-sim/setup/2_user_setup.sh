@@ -79,7 +79,9 @@ apply_patches "$WS_ROOT"/px4_ego_ws/src/px4_ego px4_ego
 source "$WS_ROOT"/ego_ws/install/setup.bash
 ( cd "$WS_ROOT"/px4_ego_ws && colcon build --symlink-install )
 
-# --- Frontier explorer (this repo): exploration_manager (hardware/tests) + sim_exploration_manager ---
-( cd "$HERE/../.." && colcon build --base-paths uav-explorer/uav_frontier_exploration --symlink-install --packages-select uav_frontier_exploration )
+# --- Explorers (this repo), both installed into $REPO/install ---
+#   uav_frontier_exploration: hardware exploration_manager (also used by the go_best frontier demo/tests)
+#   sim_frontier_exploration: sim_exploration_manager (SEV's warehouse sim explorer, gazebo-sim side)
+( cd "$HERE/../.." && colcon build --base-paths uav-explorer/uav_frontier_exploration gazebo-sim/sim_frontier_exploration --symlink-install --packages-select uav_frontier_exploration sim_frontier_exploration )
 
 echo "=== Part 2 done. Verify with: bash "$HERE/../tests/e2e_test.sh" 4.0 2.0 ==="

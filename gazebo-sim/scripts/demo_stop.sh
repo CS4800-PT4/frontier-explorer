@@ -27,7 +27,7 @@ pkill -9 -f "[g]z sim"; pkill -f "[r]viz2"
 pkill -f "[p]x4_sitl_ros2.launch"; pkill -f "[s]ingle_uav_gazebo.launch"; pkill -f "[r]viz.launch"
 pkill -f "[o]ffboard_control_test"; pkill -f "[m]avros_node"; pkill -f "[M]icroXRCEAgent"; pkill -f "[b]in/px4 "
 pkill -f "[e]go_planner_node"; pkill -f "[t]raj_server"; pkill -f "[d]epth_gz_bridge"; pkill -f "[p]arameter_bridge"; pkill -f "[s]tatic_transform_publisher"
-pkill -f "[r]os2 topic echo /goal_pose"; pkill -f "[b]ash .*frontier_go.sh"; pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"
+pkill -f "[r]os2 topic echo /goal_pose"; pkill -f "[b]ash .*frontier_go.sh"; pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"; pkill -f "[l]ib/sim_frontier_exploration/sim_exploration_manager"; pkill -f "[r]un sim_frontier_exploration sim_exploration_manager"
 pkill -f "[h]ardware.launch.py"; pkill -f "[f]ake_zed.py"; pkill -f "[l]ib/frontier_explorer/vision_relay"; pkill -f "[l]ib/frontier_explorer/extrinsic_node"
 sleep 3
 pgrep -af "[g]z sim|[m]avros_node|[b]in/px4 |[r]viz2|[e]go_planner_node" || echo "all stopped"

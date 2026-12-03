@@ -65,3 +65,48 @@ ros2 run uav_frontier_exploration exploration_manager
 # Trigger one frontier goal send to EGO-Planner
 ros2 service call /frontier/go_best std_srvs/srv/Trigger {}
 ```
+
+## Upgraded hardware explorer (2026-12-03)
+
+`exploration_manager` now uses the exploration logic of SEV's sim explorer, which moved to its own package `gazebo-sim/sim_frontier_exploration` (node `sim_exploration_manager`). The ported modules are in `uav_frontier_exploration/explored/`. The older modules at the top level (`frontier_detector.py` with `MapView`, etc.) are no longer used by the node and are kept only for reference.
+
+**What the hardware explorer gained**
+
+- **Persistent explored map** from EGO's occupancy cloud, plus the inflated cloud (`include_inflated_obstacles`, default `true`). It is published on `/frontier/map` and on `/explored_map`.
+- **Clearance ramp:** starts at `clearance_start` and rises to `clearance` after `clearance_ramp_s` or `clearance_ramp_explored`.
+- **Region blacklist:** failed or stuck goal regions are blacklisted, with attempt and time limits. Goals where the drone never moved get a temporary blacklist only.
+- **Stuck recovery** (a short goal away from a wall) and **escape** to a reachable safe cell. Both only send goals when `auto_goals=true`; in manual mode they are only logged.
+- **Reachable, clearance and snap-inward goal checks**, plus step goals capped at `max_step` along a safe path.
+- **Coverage and quadrant tracking** in the status line.
+- **Optional return home and land** on completion.
+
+**Safety defaults for the real drone**
+
+| Parameter | Hardware default | Meaning |
+|---|---|---|
+| `auto_goals` | `false` | `false`: goals go to EGO only when `/frontier/go_best` is called. The best goal is previewed on `/frontier/best_goal`. `true`: the explorer sends goals by itself, as in the sim. |
+| `return_home` | `false` | Fly back to the first odom pose when exploration completes. |
+| `land_on_complete` | `false` | Send `l` on `/mode_key` (land) after returning / on completion. |
+| `map_size_x` / `map_size_y` | `40.0` / `40.0` | Explored-map extent: a square centred on the odom origin with side `max(map_size_x, map_size_y)`. These are the same params `hardware.launch.py` and `06_run_demo.sh` already pass (the Jetson demo uses 10 m), so the explorer map follows the EGO map size. |
+| `edge_margin` | `1.0` | Stay this far inside the map edge. |
+| `interior_limit`, `interior_hard`, `interior_limit_y`, `interior_hard_y`, `frontier_box`, `frontier_box_y`, `goal_box`, `goal_box_y`, `goal_rmax` | `1e6` (off) | Warehouse box/interior limits from the sim. Off on hardware so a real drone is not boxed into the warehouse. Set them to bound the flight area if wanted. |
+| `center_x` / `center_y` | `0.0` / `0.0` | Centre of those limits. |
+| `center_weight`, `perim_penalty`, `ranker_perim_weight`, `snap_center_weight` | `0.0` | Centre/perimeter preferences from the warehouse sim, off on hardware. |
+| `include_inflated_obstacles` | `true` | Also mark EGO's inflated cloud as occupied. |
+| `clearance` / `clearance_start` | `0.4` / `0.3` | Clearance from mapped obstacles (full / early). |
+
+**Kept from the old hardware node:** topic defaults (`cloud_topic` accepted as an alias of `inflate_topic`, `odom_topic`, `goal_topic`, `depth_topic`), the depth freshness check (`depth_max_age`, `depth_topic:=none` disables it), the yaw-rate and minimum-altitude sweep guards (`max_yaw_rate`, `min_sweep_z`), frame `map`, goal height `goal_z` 1.0, and `/frontier/go_best`. If a `go_best` call comes while the last sent goal was not reached (farther than `arrive_dist` 0.6 m), that goal's region is blacklisted and the best frontier is picked again.
+
+Old parameter names still accepted: `resolution` (= `map_res`, 0.1), `max_range` (= `sensor_range`, 4.0), `goal_z` (= `flight_z`, 1.0), `cloud_topic`. `min_goal_dist`, `rate`, `band_low`, `band_high` and `split_size` are declared so old command lines still start, but no longer used (`frontier_max_cluster` 2.0 replaces `split_size`; obstacle height band is `obstacle_z_min` 0.5 / `obstacle_z_max` 2.5).
+
+**Run**
+
+```bash
+# Default: manual, goals only on /frontier/go_best
+ros2 run uav_frontier_exploration exploration_manager
+ros2 service call /frontier/go_best std_srvs/srv/Trigger {}
+
+# Automatic goals (sim-style), optionally return home and land when done
+ros2 run uav_frontier_exploration exploration_manager --ros-args -p auto_goals:=true
+ros2 run uav_frontier_exploration exploration_manager --ros-args -p auto_goals:=true -p return_home:=true -p land_on_complete:=true
+```

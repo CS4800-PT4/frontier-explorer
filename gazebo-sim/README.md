@@ -108,7 +108,8 @@ Setup checks:
 git -C "$WS_ROOT"/ego_ws/src/ego-swarm-ros2 log --format=%s -1    # Raise the default virtual ceiling to 2.5 m
 git -C "$WS_ROOT"/ego-planner-ros2-sim log --format=%s -1         # Find PX4, Gazebo models and sim scripts under WS_ROOT
 ls -l "$WS_ROOT"/PX4-Autopilot/launch/ekf_ground_rezero.sh        # -rwxr-xr-x
-ls "$REPO"/install/uav_frontier_exploration/lib/uav_frontier_exploration/   # includes sim_exploration_manager
+ls "$REPO"/install/uav_frontier_exploration/lib/uav_frontier_exploration/   # exploration_manager
+ls "$REPO"/install/sim_frontier_exploration/lib/sim_frontier_exploration/   # sim_exploration_manager
 ```
 
 ## 3. Per-run: terminals A to F
@@ -181,10 +182,10 @@ source /opt/ros/humble/setup.bash
 source "$WS_ROOT"/ros2_ws/install/setup.bash
 source "$WS_ROOT"/ego_ws/install/setup.bash
 source "$REPO"/install/setup.bash
-ros2 run uav_frontier_exploration sim_exploration_manager
+ros2 run sim_frontier_exploration sim_exploration_manager
 ```
 
-`sim_exploration_manager` is SEV's warehouse sim explorer. The hardware explorer, `exploration_manager` (the one behind `/frontier/go_best`), is unchanged.
+`sim_exploration_manager` is SEV's warehouse sim explorer. Since 2026-12-03 it is its own package, `gazebo-sim/sim_frontier_exploration`, with the same code and parameter values as before. The hardware explorer is `uav_frontier_exploration exploration_manager` (the one behind `/frontier/go_best`); it now uses the same exploration logic, but by default it only sends goals when `/frontier/go_best` is called.
 
 ### Success checks
 
@@ -245,6 +246,7 @@ gazebo-sim/
 │   ├── warehouse_test.sh
 │   ├── frontier_test.sh
 │   └── hw_profile_test.sh
+├── sim_frontier_exploration/          # ROS 2 package: sim_exploration_manager (SEV's warehouse sim explorer)
 ├── launch/                            # ROS 2 launch and helper Python nodes
 │   ├── px4_sitl_ros2.launch.py
 │   ├── fake_zed.py
@@ -354,7 +356,11 @@ Details are in [`docs/FIXES_2026-12-02.md`](../docs/FIXES_2026-12-02.md). Patche
 - Hardware alignment: `uav-explorer/hardware.launch.py` `ceil` default raised to 2.5 to match the sim (`4c40036`, `ad0ea6f`).
 
 **Explorer**
-- SEV's warehouse sim explorer is in the repo as `sim_exploration_manager` (`uav-explorer/uav_frontier_exploration/uav_frontier_exploration/sim/`), next to the unchanged hardware `exploration_manager`. Setup builds it into `$REPO/install`.
+- SEV's warehouse sim explorer was added as `sim_exploration_manager` (`uav-explorer/uav_frontier_exploration/uav_frontier_exploration/sim/`), next to the hardware `exploration_manager`.
+
+**Explorer move and hardware upgrade (2026-12-03)**
+- The sim explorer moved to its own self-contained package `gazebo-sim/sim_frontier_exploration` (node `sim_exploration_manager`). Its code and all 86 parameter defaults are byte-identical to the old `uav_frontier_exploration/sim/`, which was removed. New run command: `ros2 run sim_frontier_exploration sim_exploration_manager`. `2_user_setup.sh` builds both explorer packages into `$REPO/install`.
+- The hardware explorer `uav_frontier_exploration/exploration_manager.py` was upgraded with the sim explorer's logic (persistent explored map, clearance ramp, region blacklist, stuck recovery, escape with reachable-safe-cell check, coverage/quadrant tracking, optional return home and land). Warehouse-specific limits are parameters and are off by default. Safety defaults: `auto_goals=false` (goals only on `/frontier/go_best`), `return_home=false`, `land_on_complete=false`. The hardware topics, the depth freshness check and `/frontier/go_best` are kept. See the [uav-explorer explorer README](../uav-explorer/uav_frontier_exploration/README.md).
 
 **ARM (Jetson)**
 - `gz-harmonic` is available for arm64, but `ros-humble-ros-gzharmonic` is amd64-only, so on arm64 `ros_gz` is built from source with `GZ_VERSION=harmonic` in `$WS_ROOT/ros_gz_ws` (step 2b). This is untested on a Jetson.
