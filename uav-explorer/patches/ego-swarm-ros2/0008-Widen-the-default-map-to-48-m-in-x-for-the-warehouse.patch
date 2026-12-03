@@ -1,0 +1,27 @@
+From 8e9f191824a5d6cfbf40d2e6541ef9cabfbe8204 Mon Sep 17 00:00:00 2001
+From: Sevren <sr2012evo@gmail.com>
+Date: Wed, 2 Dec 2026 22:58:34 -0800
+Subject: [PATCH 8/8] Widen the default map to 48 m in x for the warehouse
+
+map_size_x 40 -> 48 so the map covers odom x -24..+24 (warehouse east wall at
+about +21.3 m). Out-of-map cells count as obstacles.
+---
+ planner/ego_planner/launch/single_uav_gazebo.launch.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/planner/ego_planner/launch/single_uav_gazebo.launch.py b/planner/ego_planner/launch/single_uav_gazebo.launch.py
+index 20f4ead..3ee380e 100755
+--- a/planner/ego_planner/launch/single_uav_gazebo.launch.py
++++ b/planner/ego_planner/launch/single_uav_gazebo.launch.py
+@@ -13,7 +13,7 @@ from launch.actions import LogInfo
+ 
+ def generate_launch_description():
+     # LaunchConfiguration definitions
+-    map_size_x = LaunchConfiguration('map_size_x', default=40.0)
++    map_size_x = LaunchConfiguration('map_size_x', default=48.0)  # SEV 2026-12-02: was 40; covers odom x -24..+24 (east wall +21.3)
+     map_size_y = LaunchConfiguration('map_size_y', default=40.0)
+     map_size_z = LaunchConfiguration('map_size_z', default=4.0)
+     init_x = LaunchConfiguration('init_x', default=0.0)
+-- 
+2.34.1
+

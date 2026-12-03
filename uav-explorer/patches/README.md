@@ -11,6 +11,10 @@ Location: `uav-explorer/patches/`
 - `0002-Allow-map-safety-settings-to-be-set-from-the-environ.patch` — Exposes inflation radius, ground height, and ceiling height through `EGO_INFLATION`, `EGO_GROUND`, and `EGO_CEIL`.
 - `0003-Resume-planning-after-a-short-depth-odom-stall.patch` — Recovers cleanly in `grid_map.cpp` and `ego_replan_fsm.cpp` after brief depth or odometry dropouts.
 - `0004-Skip-unknown-NaN-inf-depth-pixels-in-the-map.patch` — Prevents `NaN` / `-inf` depth pixels (blank walls or near-field dropouts) from carving false free-space rays through obstacles.
+- `0005-Add-a-persistent-obstacle-layer-to-the-grid-map.patch` — `plan_env` `grid_map.h` / `grid_map.cpp`: whole-map obstacle memory that the rolling local window never clears; parameter `grid_map/persistent_obstacles` (default `true`); startup log `[grid_map] SEV persistent obstacle layer ON (<N> voxels)`.
+- `0006-Enlarge-the-A-search-pool-to-200x200x80.patch` — `ego_planner` `planner_manager.cpp`: A* pool 100³ → 200×200×80 (±10 m xy, ±4 m z); the persistent layer was tuned with this size.
+- `0007-Default-obstacle-inflation-to-0.40-m.patch` — `advanced_param.launch.py`: `EGO_INFLATION` fallback 0.19 → 0.40 (4 cells; opens warehouse aisles wider than ~0.9 m).
+- `0008-Widen-the-default-map-to-48-m-in-x-for-the-warehouse.patch` — `single_uav_gazebo.launch.py`: `map_size_x` 40 → 48 m (sim launch only).
 
 ### `px4_ego/` (Jetson + Gazebo)
 - `0001-Subscribe-to-vehicle_status_v4-for-PX4-1.17.patch` — Subscribes to the updated PX4 `vehicle_status` topic format.
@@ -20,6 +24,7 @@ Location: `uav-explorer/patches/`
 ### `ego-planner-ros2-sim/` (Gazebo only)
 - `0001-Default-to-ego-world-optional-headless-Gazebo.patch` — Defaults to the EGO world and adds `GZ_HEADLESS` support.
 - `0002-Select-Gazebo-world-and-spawn-pose-from-the-environm.patch` — Selects the Gazebo world (e.g., `default_warehouse`) and spawn pose via environment variables.
+- `0003-Re-zero-EKF2-on-the-ground-after-Gazebo-settles.patch` — Adds a `TimerAction` to `px4_sitl_ros2.launch.py` that runs `~/PX4-Autopilot/launch/ekf_ground_rezero.sh` (installed by `2_user_setup.sh` from `gazebo-sim/scripts/`) to clear the SITL height bias.
 
 ### `mavros_colcon_ignore.txt` (Gazebo only)
 - Lists optional MAVROS sub-packages (`mavros_examples`, `mavros_msgs`, `test_mavros`, `tools`) skipped via `COLCON_IGNORE` when building MAVROS from source in simulation.

@@ -1,0 +1,29 @@
+From ac7db53749bbe5207f29ad51e116301519db515e Mon Sep 17 00:00:00 2001
+From: Sevren <sr2012evo@gmail.com>
+Date: Wed, 2 Dec 2026 22:58:34 -0800
+Subject: [PATCH 6/8] Enlarge the A* search pool to 200x200x80
+
+The A* pool was 100^3 cells (+-5 m at 0.1 m). Warehouse goals beyond that
+failed with "unable to handle" / ran-out-of-pool errors. 200x200x80 covers
++-10 m in x/y and +-4 m in z. The persistent obstacle layer was tuned with
+this pool size.
+---
+ planner/ego_planner/src/planner_manager.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/planner/ego_planner/src/planner_manager.cpp b/planner/ego_planner/src/planner_manager.cpp
+index 38d2de9..1d74264 100755
+--- a/planner/ego_planner/src/planner_manager.cpp
++++ b/planner/ego_planner/src/planner_manager.cpp
+@@ -40,7 +40,7 @@ namespace ego_planner
+         bspline_optimizer_->setParam(node);
+         bspline_optimizer_->setEnvironment(grid_map_, obj_predictor_);
+         bspline_optimizer_->a_star_ = std::make_shared<AStar>();
+-        bspline_optimizer_->a_star_->initGridMap(grid_map_, Eigen::Vector3i(100, 100, 100));
++        bspline_optimizer_->a_star_->initGridMap(grid_map_, Eigen::Vector3i(200, 200, 80));  // SEV 2026-12-02: was 100^3 (+-5 m); now +-10 m xy, +-4 m z (z 60->80)
+ 
+         visualization_ = vis;
+     }
+-- 
+2.34.1
+
