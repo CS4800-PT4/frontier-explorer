@@ -1,6 +1,6 @@
 # `sim_frontier_exploration`
 
-Gazebo sim frontier explorer (SEV's warehouse explorer). Moved on 2026-12-03 from `uav-explorer/uav_frontier_exploration/uav_frontier_exploration/sim/`; the code and all parameter defaults are unchanged.
+Gazebo sim frontier explorer (warehouse explorer). Moved on 2026-12-03 from `uav-explorer/uav_frontier_exploration/uav_frontier_exploration/sim/`; the code and all parameter defaults are unchanged.
 
 Self-contained: it does not depend on `uav_frontier_exploration`, so hardware changes there cannot break the sim.
 

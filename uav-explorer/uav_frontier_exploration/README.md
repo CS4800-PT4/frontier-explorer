@@ -68,7 +68,7 @@ ros2 service call /frontier/go_best std_srvs/srv/Trigger {}
 
 ## Upgraded hardware explorer (2026-12-03)
 
-`exploration_manager` now uses the exploration logic of SEV's sim explorer, which moved to its own package `gazebo-sim/sim_frontier_exploration` (node `sim_exploration_manager`). The ported modules are in `uav_frontier_exploration/explored/`. The older modules at the top level (`frontier_detector.py` with `MapView`, etc.) are no longer used by the node and are kept only for reference.
+`exploration_manager` now uses the exploration logic of the sim explorer, which moved to its own package `gazebo-sim/sim_frontier_exploration` (node `sim_exploration_manager`). The ported modules are in `uav_frontier_exploration/explored/`. The older modules at the top level (`frontier_detector.py` with `MapView`, etc.) are no longer used by the node and are kept only for reference.
 
 **What the hardware explorer gained**
 

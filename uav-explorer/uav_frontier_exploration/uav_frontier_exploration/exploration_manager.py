@@ -116,7 +116,7 @@ class ExplorationManager(Node):
         p('frontier_box_y', 1.0e6)    # frontiers beyond |dy| this rejected
         p('goal_box_y', 1.0e6)        # published goals clamped to +-this in y
         p('edge_stuck_band_y', 0.3)
-        # SEV 2026-12-02 stuck recovery + smarter blacklisting
+        # 2026-12-02: stuck recovery + smarter blacklisting
         p('recovery_wall_dist', 0.8)  # drone within this of a mapped wall ...
         p('recovery_step', 1.0)       # ... gets a goal this far straight away from it
         p('recovery_cooldown', 10.0)
@@ -177,7 +177,7 @@ class ExplorationManager(Node):
         self.inner_half = self.map_half - float(g('edge_margin'))
         self.goal_box = float(g('goal_box')); self.goal_rmax = float(g('goal_rmax'))
         self.frontier_box = float(g('frontier_box'))
-        self.ctr = np.array([float(g('center_x')), float(g('center_y'))])   # SEV 2026-12-02 warehouse centre
+        self.ctr = np.array([float(g('center_x')), float(g('center_y'))])   # 2026-12-02: warehouse centre
         self.edge_band = float(g('edge_stuck_band')); self.edge_stuck_s = float(g('edge_stuck_s'))
         self.low_z = float(g('low_z')); self.low_z_cycles = int(g('low_z_empty_cycles'))
         self.home_republish_s = float(g('home_republish_s'))
@@ -477,10 +477,10 @@ class ExplorationManager(Node):
             reg = self.region_cur
             reg_time = (now - reg['t_first']).nanoseconds / 1e9 if reg is not None else 0.0
             moved = self.goal_start_pose is None or \
-                float(np.linalg.norm(self.pose[:2] - self.goal_start_pose)) >= self.no_move   # SEV
+                float(np.linalg.norm(self.pose[:2] - self.goal_start_pose)) >= self.no_move
             perm = None if moved else False   # never moved -> temporary blacklist only
             if self.recovering:
-                # SEV stuck recovery goal in flight: done when reached or timed out
+                # Stuck recovery goal in flight: done when reached or timed out
                 if d < self.rec_reach or stalled_s > self.stuck_timeout:
                     self.get_logger().warn(f'STUCK RECOVERY {"done" if d < self.rec_reach else "timed out"} '
                                            f'at ({self.pose[0]:.2f}, {self.pose[1]:.2f})')
@@ -575,7 +575,7 @@ class ExplorationManager(Node):
     def _is_interior(self, f, origin, res):
         x, y = float(f.position[0]), float(f.position[1])
         gr, gc = f.goal_cell
-        out = abs(x - self.ctr[0]) > self.int_lim or abs(y - self.ctr[1]) > self.int_lim_y   # SEV separate x/y
+        out = abs(x - self.ctr[0]) > self.int_lim or abs(y - self.ctr[1]) > self.int_lim_y   # separate x/y
         if out:
             # past interior_limit = brick / outside — never a goal (shelves sit well inside)
             if float(getattr(f, 'wall_frac', 0.0)) > 0.10:
@@ -673,7 +673,7 @@ class ExplorationManager(Node):
         xy = np.array(xy[:2], dtype=float)
         if permanent is None:   # wall / perimeter related -> never cleared
             permanent = ('wall' in why) or abs(xy[0] - self.ctr[0]) > self.int_lim - 2.0 or \
-                abs(xy[1] - self.ctr[1]) > self.int_lim_y - 0.5   # SEV centre-relative
+                abs(xy[1] - self.ctr[1]) > self.int_lim_y - 0.5   # centre-relative
         n0 = len(self.filter.blacklist)
         # disk: centre + ring so offset-regenerated wall frontiers are skipped too
         rr = max(0.0, self.region_bl_radius - self.filter.blacklist_radius)
@@ -696,7 +696,7 @@ class ExplorationManager(Node):
                                f'r={self.region_bl_radius:.1f} m: {why}')
 
     def _stuck_recovery_goal(self, now):
-        """SEV 2026-12-02: no progress and within rec_wall of a mapped wall ->
+        """2026-12-02: no progress and within rec_wall of a mapped wall ->
         publish a short goal rec_step straight away from the wall."""
         if self.rec_last is not None and (now - self.rec_last).nanoseconds / 1e9 < self.rec_cool:
             return None
@@ -903,7 +903,7 @@ class ExplorationManager(Node):
         xy = np.array(xy[:2], dtype=float)
         # explore: clamp to interior_limit (brick); home/complete may use goal_box
         lim = min(self.int_lim, self.goal_box) if not self.complete else self.goal_box
-        lim_y = min(self.int_lim_y, self.goal_box_y) if not self.complete else self.goal_box_y   # SEV separate y
+        lim_y = min(self.int_lim_y, self.goal_box_y) if not self.complete else self.goal_box_y   # separate y
         cx = float(np.clip(xy[0] - self.ctr[0], -lim, lim) + self.ctr[0])
         cy = float(np.clip(xy[1] - self.ctr[1], -lim_y, lim_y) + self.ctr[1])
         if cx != xy[0] or cy != xy[1]:
@@ -923,7 +923,7 @@ class ExplorationManager(Node):
             self.goal_pub.publish(goal)
         self.current_goal = np.array(xy[:2], dtype=float)
         self.goal_time = now
-        self.goal_start_pose = self.pose[:2].copy()   # SEV: for no-move blacklisting
+        self.goal_start_pose = self.pose[:2].copy()   # for no-move blacklisting
         self.progress_ref = (now, float(np.linalg.norm(self.pose[:2] - self.current_goal)))
         if send:
             self.sent_goal = self.current_goal.copy()

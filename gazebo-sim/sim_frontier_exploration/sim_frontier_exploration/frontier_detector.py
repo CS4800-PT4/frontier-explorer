@@ -21,7 +21,7 @@ def _shift_any(mask, offsets):
 class FrontierDetector:
     def __init__(self, min_size: int = 8, unknown_radius_cells: int = 5, max_cluster_m: float = 3.0):
         self.min_size = min_size
-        self.max_cluster_m = float(max_cluster_m)   # SEV 2026-12-02: split frontier ring into <= this m pieces
+        self.max_cluster_m = float(max_cluster_m)   # 2026-12-02: split frontier ring into <= this m pieces
         self.unknown_radius = unknown_radius_cells
 
     def frontier_mask(self, grid):
@@ -57,7 +57,7 @@ class FrontierDetector:
                     if 0 <= nr < h and 0 <= nc < w and fmask[nr, nc] and not visited[nr, nc]:
                         visited[nr, nc] = True
                         q.append((nr, nc))
-            # SEV 2026-12-02: split one big connected ring into tiles of max_cluster_m, then
+            # 2026-12-02: split one big connected ring into tiles of max_cluster_m, then
             # re-connect inside each tile, so far strips become their own goals
             pieces = [cells]
             if self.max_cluster_m > 0:

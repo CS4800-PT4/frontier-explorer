@@ -4,7 +4,7 @@
   <name>uav_frontier_exploration</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="sevren@todo.todo">sevren</maintainer>
+  <maintainer email="cs4800-pt4@todo.todo">CS4800 PT4</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>

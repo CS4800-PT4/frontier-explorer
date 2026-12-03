@@ -11,13 +11,14 @@ Location: `uav-explorer/patches/`
 - `0002-Allow-map-safety-settings-to-be-set-from-the-environ.patch` — Exposes inflation radius, ground height, and ceiling height through `EGO_INFLATION`, `EGO_GROUND`, and `EGO_CEIL`.
 - `0003-Resume-planning-after-a-short-depth-odom-stall.patch` — Recovers cleanly in `grid_map.cpp` and `ego_replan_fsm.cpp` after brief depth or odometry dropouts.
 - `0004-Skip-unknown-NaN-inf-depth-pixels-in-the-map.patch` — Prevents `NaN` / `-inf` depth pixels (blank walls or near-field dropouts) from carving false free-space rays through obstacles.
-- `0005-Add-a-persistent-obstacle-layer-to-the-grid-map.patch` — `plan_env` `grid_map.h` / `grid_map.cpp`: whole-map obstacle memory that the rolling local window never clears; parameter `grid_map/persistent_obstacles` (default `true`); startup log `[grid_map] SEV persistent obstacle layer ON (<N> voxels)`.
+- `0005-Add-a-persistent-obstacle-layer-to-the-grid-map.patch` — `plan_env` `grid_map.h` / `grid_map.cpp`: whole-map obstacle memory that the rolling local window never clears; parameter `grid_map/persistent_obstacles` (default `true`); startup log `[grid_map] persistent obstacle layer ON (<N> voxels)` (wording set by `0012`).
 - `0006-Enlarge-the-A-search-pool-to-200x200x80.patch` — `ego_planner` `planner_manager.cpp`: A* pool 100³ → 200×200×80 (±10 m xy, ±4 m z); the persistent layer was tuned with this size.
 - `0007-Default-obstacle-inflation-to-0.40-m.patch` — `advanced_param.launch.py`: `EGO_INFLATION` fallback 0.19 → 0.40 (4 cells; opens warehouse aisles wider than ~0.9 m).
 - `0008-Widen-the-default-map-to-48-m-in-x-for-the-warehouse.patch` — `single_uav_gazebo.launch.py`: `map_size_x` 40 → 48 m (sim launch only).
 - `0009-Default-ground-to-0.3-m-and-ceiling-to-2.0-m.patch` — `advanced_param.launch.py`: `EGO_GROUND` fallback −0.01 → 0.3 and `EGO_CEIL` fallback 2.9 → 2.0 (team sim defaults).
 - `0010-Make-the-virtual-ceiling-solid.patch` — `plan_env` `grid_map.cpp`: blocks every cell from the virtual ceiling up, not one 0.1 m layer. The band starts one cell below `EGO_CEIL` (z = 1.9 m for ground 0.3 / ceiling 2.0), so takeoff/hover height must stay below it.
 - `0011-Raise-the-default-virtual-ceiling-to-2.5-m.patch` — `advanced_param.launch.py`: `EGO_CEIL` fallback 2.0 → 2.5 so a 2 m takeoff hover sits 0.40 m below the solid band (band starts at z = 2.40 m with ground 0.3).
+- `0012-Use-neutral-persistent-obstacle-layer-log-message.patch` — `plan_env` `grid_map.h` / `grid_map.cpp` and related comments: startup log `[grid_map] persistent obstacle layer ON (<N> voxels)`; comment wording only, no behavior change.
 
 ### `px4_ego/` (Jetson + Gazebo)
 - `0001-Subscribe-to-vehicle_status_v4-for-PX4-1.17.patch` — Subscribes to the updated PX4 `vehicle_status` topic format.

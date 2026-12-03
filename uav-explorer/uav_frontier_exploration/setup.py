@@ -13,8 +13,8 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='sevren',
-    maintainer_email='sevren@todo.todo',
+    maintainer='CS4800 PT4',
+    maintainer_email='cs4800-pt4@todo.todo',
     description='TODO: Package description',
     license='TODO: License declaration',
     extras_require={

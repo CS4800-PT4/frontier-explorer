@@ -3,8 +3,8 @@
 <package format="3">
   <name>sim_frontier_exploration</name>
   <version>0.0.0</version>
-  <description>Gazebo sim frontier explorer (SEV warehouse explorer). Self-contained; moved from uav_frontier_exploration/sim.</description>
-  <maintainer email="sevren@todo.todo">sevren</maintainer>
+  <description>Gazebo sim frontier explorer (warehouse explorer). Self-contained; moved from uav_frontier_exploration/sim.</description>
+  <maintainer email="cs4800-pt4@todo.todo">CS4800 PT4</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>

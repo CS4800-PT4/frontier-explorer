@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sim-only fix for the PX4 SITL height bias (2026-12-02, Grok Bot for SEV).
+# Sim-only fix for the PX4 SITL height bias (2026-12-02).
 # During Gazebo start-up the sim stutters (time jumps), EKF2 integrates bad IMU data
 # and the baro bias latches an offset, so local z reads +0.6..2.3 m on the ground.
 # Once the sim has settled, restart EKF2 while the drone is disarmed and sitting on

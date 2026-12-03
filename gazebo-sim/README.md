@@ -100,7 +100,7 @@ bash "$WS_ROOT"/PX4-Autopilot/Tools/setup/ubuntu.sh --no-nuttx
 bash "$REPO"/gazebo-sim/setup/2_user_setup.sh
 ```
 
-It builds `$WS_ROOT/mavros_ws`, clones and patches `ego-planner-ros2-sim` (`0001`–`0004`), installs the patched PX4 launch file and `ekf_ground_rezero.sh` into `$WS_ROOT/PX4-Autopilot/launch/`, copies the sim scripts into `$WS_ROOT/ros_proj/gazebo_start`, stages the warehouse world in `$WS_ROOT/.simulation-gazebo`, builds `px4_sitl_default` if missing, applies `ego-swarm-ros2` `0001`–`0011` and builds `$WS_ROOT/ego_ws` (20 packages), applies the `px4_ego` patches and builds `$WS_ROOT/px4_ego_ws` (1 package, `px4_ego_py`), and builds the Explorer into `$REPO/install`.
+It builds `$WS_ROOT/mavros_ws`, clones and patches `ego-planner-ros2-sim` (`0001`–`0004`), installs the patched PX4 launch file and `ekf_ground_rezero.sh` into `$WS_ROOT/PX4-Autopilot/launch/`, copies the sim scripts into `$WS_ROOT/ros_proj/gazebo_start`, stages the warehouse world in `$WS_ROOT/.simulation-gazebo`, builds `px4_sitl_default` if missing, applies `ego-swarm-ros2` `0001`–`0012` and builds `$WS_ROOT/ego_ws` (20 packages), applies the `px4_ego` patches and builds `$WS_ROOT/px4_ego_ws` (1 package, `px4_ego_py`), and builds the Explorer into `$REPO/install`.
 
 Setup checks:
 
@@ -185,7 +185,7 @@ source "$REPO"/install/setup.bash
 ros2 run sim_frontier_exploration sim_exploration_manager
 ```
 
-`sim_exploration_manager` is SEV's warehouse sim explorer. Since 2026-12-03 it is its own package, `gazebo-sim/sim_frontier_exploration`, with the same code and parameter values as before. The hardware explorer is `uav_frontier_exploration exploration_manager` (the one behind `/frontier/go_best`); it now uses the same exploration logic, but by default it only sends goals when `/frontier/go_best` is called.
+`sim_exploration_manager` is the warehouse sim explorer. Since 2026-12-03 it is its own package, `gazebo-sim/sim_frontier_exploration`, with the same code and parameter values as before. The hardware explorer is `uav_frontier_exploration exploration_manager` (the one behind `/frontier/go_best`); it now uses the same exploration logic, but by default it only sends goals when `/frontier/go_best` is called.
 
 ### Success checks
 
@@ -197,7 +197,7 @@ ros2 run sim_frontier_exploration sim_exploration_manager
   ros2 topic echo --once /mavros/local_position/odom    # pose.pose.position.z ≈ 0
   ```
 
-- Terminal B log: `[grid_map] SEV persistent obstacle layer ON (<N> voxels)`.
+- Terminal B log: `[grid_map] persistent obstacle layer ON (<N> voxels)`.
 - Live EGO parameters:
 
   ```bash
@@ -246,7 +246,7 @@ gazebo-sim/
 │   ├── warehouse_test.sh
 │   ├── frontier_test.sh
 │   └── hw_profile_test.sh
-├── sim_frontier_exploration/          # ROS 2 package: sim_exploration_manager (SEV's warehouse sim explorer)
+├── sim_frontier_exploration/          # ROS 2 package: sim_exploration_manager (warehouse sim explorer)
 ├── launch/                            # ROS 2 launch and helper Python nodes
 │   ├── px4_sitl_ros2.launch.py
 │   ├── fake_zed.py
@@ -344,6 +344,7 @@ Details are in [`docs/FIXES_2026-12-02.md`](../docs/FIXES_2026-12-02.md). Patche
 - `0009` Default ground 0.3 m and ceiling 2.0 m.
 - `0010` Solid virtual ceiling: blocks every cell from the ceiling layer to the top of the map.
 - `0011` Raise the default virtual ceiling to 2.5 m for 2 m takeoff clearance.
+- `0012` Use a neutral persistent-obstacle log: `[grid_map] persistent obstacle layer ON (<N> voxels)` (comment wording only; no behavior change).
 
 **`px4_ego` → `$WS_ROOT/px4_ego_ws` (1 package, `px4_ego_py`)**
 - `0001` Subscribe to `vehicle_status_v4` (PX4 ≥ 1.17).
@@ -356,7 +357,7 @@ Details are in [`docs/FIXES_2026-12-02.md`](../docs/FIXES_2026-12-02.md). Patche
 - Hardware alignment: `uav-explorer/hardware.launch.py` `ceil` default raised to 2.5 to match the sim (`4c40036`, `ad0ea6f`).
 
 **Explorer**
-- SEV's warehouse sim explorer was added as `sim_exploration_manager` (`uav-explorer/uav_frontier_exploration/uav_frontier_exploration/sim/`), next to the hardware `exploration_manager`.
+- The warehouse sim explorer was added as `sim_exploration_manager` (`uav-explorer/uav_frontier_exploration/uav_frontier_exploration/sim/`), next to the hardware `exploration_manager`.
 
 **Explorer move and hardware upgrade (2026-12-03)**
 - The sim explorer moved to its own self-contained package `gazebo-sim/sim_frontier_exploration` (node `sim_exploration_manager`). Its code and all 86 parameter defaults are byte-identical to the old `uav_frontier_exploration/sim/`, which was removed. New run command: `ros2 run sim_frontier_exploration sim_exploration_manager`. `2_user_setup.sh` builds both explorer packages into `$REPO/install`.

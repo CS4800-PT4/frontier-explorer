@@ -1,0 +1,171 @@
+From d7166bb906d1a029ddcf70c3c268261142da5799 Mon Sep 17 00:00:00 2001
+From: CS4800 PT4 <cs4800-pt4@todo.todo>
+Date: Thu, 3 Dec 2026 15:32:07 -0800
+Subject: [PATCH] Use neutral persistent obstacle layer log message
+
+---
+ .../ego_planner/launch/single_uav_gazebo.launch.py |  2 +-
+ planner/ego_planner/src/planner_manager.cpp        |  2 +-
+ planner/plan_env/include/plan_env/grid_map.h       | 14 +++++++-------
+ planner/plan_env/src/library/grid_map.cpp          | 14 +++++++-------
+ 4 files changed, 16 insertions(+), 16 deletions(-)
+
+diff --git a/planner/ego_planner/launch/single_uav_gazebo.launch.py b/planner/ego_planner/launch/single_uav_gazebo.launch.py
+index 3ee380e..69bc17e 100755
+--- a/planner/ego_planner/launch/single_uav_gazebo.launch.py
++++ b/planner/ego_planner/launch/single_uav_gazebo.launch.py
+@@ -13,7 +13,7 @@ from launch.actions import LogInfo
+ 
+ def generate_launch_description():
+     # LaunchConfiguration definitions
+-    map_size_x = LaunchConfiguration('map_size_x', default=48.0)  # SEV 2026-12-02: was 40; covers odom x -24..+24 (east wall +21.3)
++    map_size_x = LaunchConfiguration('map_size_x', default=48.0)  # 2026-12-02: was 40; covers odom x -24..+24 (east wall +21.3)
+     map_size_y = LaunchConfiguration('map_size_y', default=40.0)
+     map_size_z = LaunchConfiguration('map_size_z', default=4.0)
+     init_x = LaunchConfiguration('init_x', default=0.0)
+diff --git a/planner/ego_planner/src/planner_manager.cpp b/planner/ego_planner/src/planner_manager.cpp
+index 1d74264..bf1d316 100755
+--- a/planner/ego_planner/src/planner_manager.cpp
++++ b/planner/ego_planner/src/planner_manager.cpp
+@@ -40,7 +40,7 @@ namespace ego_planner
+         bspline_optimizer_->setParam(node);
+         bspline_optimizer_->setEnvironment(grid_map_, obj_predictor_);
+         bspline_optimizer_->a_star_ = std::make_shared<AStar>();
+-        bspline_optimizer_->a_star_->initGridMap(grid_map_, Eigen::Vector3i(200, 200, 80));  // SEV 2026-12-02: was 100^3 (+-5 m); now +-10 m xy, +-4 m z (z 60->80)
++        bspline_optimizer_->a_star_->initGridMap(grid_map_, Eigen::Vector3i(200, 200, 80));  // 2026-12-02: was 100^3 (+-5 m); now +-10 m xy, +-4 m z (z 60->80)
+ 
+         visualization_ = vis;
+     }
+diff --git a/planner/plan_env/include/plan_env/grid_map.h b/planner/plan_env/include/plan_env/grid_map.h
+index 115c2a9..c84253b 100755
+--- a/planner/plan_env/include/plan_env/grid_map.h
++++ b/planner/plan_env/include/plan_env/grid_map.h
+@@ -77,7 +77,7 @@ struct MappingParameters
+     /* visualization and computation time display */
+     double visualization_truncate_height_, virtual_ceil_height_, ground_height_, virtual_ceil_yp_, virtual_ceil_yn_;
+     bool show_occ_time_;
+-    bool persistent_obstacles_;  // SEV 2026-12-02
++    bool persistent_obstacles_;  // 2026-12-02
+ 
+     /* active mapping */
+     double unknown_flag_;
+@@ -91,7 +91,7 @@ struct MappingData
+ 
+     std::vector<double> occupancy_buffer_;
+     std::vector<char> occupancy_buffer_inflate_;
+-    // SEV 2026-12-02 persistent obstacle memory: never cleared by the rolling local window
++    // 2026-12-02 persistent obstacle memory: never cleared by the rolling local window
+     std::vector<char> occupancy_buffer_persist_;          // raw cells ever observed occupied
+     std::vector<char> occupancy_buffer_persist_inflate_;  // same cells inflated by obstacles_inflation
+     long persist_count_{0};
+@@ -302,7 +302,7 @@ inline bool GridMap::isKnownFree(const Eigen::Vector3i& id)
+     // return md_.occupancy_buffer_[adr] >= mp_.clamp_min_log_ &&
+     //     md_.occupancy_buffer_[adr] < mp_.min_occupancy_log_;
+     return md_.occupancy_buffer_[adr] >= mp_.clamp_min_log_ && md_.occupancy_buffer_inflate_[adr] == 0 &&
+-        md_.occupancy_buffer_persist_inflate_[adr] == 0;  // SEV 2026-12-02 persistent layer
++        md_.occupancy_buffer_persist_inflate_[adr] == 0;  // 2026-12-02 persistent layer
+ }
+ 
+ inline bool GridMap::isKnownOccupied(const Eigen::Vector3i& id)
+@@ -311,7 +311,7 @@ inline bool GridMap::isKnownOccupied(const Eigen::Vector3i& id)
+     boundIndex(id1);
+     int adr = toAddress(id1);
+ 
+-    return md_.occupancy_buffer_inflate_[adr] == 1 || md_.occupancy_buffer_persist_inflate_[adr] == 1;  // SEV persistent
++    return md_.occupancy_buffer_inflate_[adr] == 1 || md_.occupancy_buffer_persist_inflate_[adr] == 1;  // persistent
+ }
+ 
+ inline void GridMap::setOccupied(Eigen::Vector3d pos)
+@@ -351,7 +351,7 @@ inline int GridMap::getOccupancy(Eigen::Vector3d pos)
+     Eigen::Vector3i id;
+     posToIndex(pos, id);
+ 
+-    return (md_.occupancy_buffer_[toAddress(id)] > mp_.min_occupancy_log_ || md_.occupancy_buffer_persist_[toAddress(id)]) ? 1 : 0;  // SEV persistent
++    return (md_.occupancy_buffer_[toAddress(id)] > mp_.min_occupancy_log_ || md_.occupancy_buffer_persist_[toAddress(id)]) ? 1 : 0;  // persistent
+ }
+ 
+ inline int GridMap::getInflateOccupancy(Eigen::Vector3d pos)
+@@ -363,7 +363,7 @@ inline int GridMap::getInflateOccupancy(Eigen::Vector3d pos)
+     posToIndex(pos, id);
+ 
+     int adr = toAddress(id);
+-    return (md_.occupancy_buffer_inflate_[adr] || md_.occupancy_buffer_persist_inflate_[adr]) ? 1 : 0;  // SEV 2026-12-02 persistent layer
++    return (md_.occupancy_buffer_inflate_[adr] || md_.occupancy_buffer_persist_inflate_[adr]) ? 1 : 0;  // 2026-12-02 persistent layer
+ }
+ 
+ inline int GridMap::getOccupancy(Eigen::Vector3i id)
+@@ -372,7 +372,7 @@ inline int GridMap::getOccupancy(Eigen::Vector3i id)
+         id(2) < 0 || id(2) >= mp_.map_voxel_num_(2))
+         return -1;
+ 
+-    return (md_.occupancy_buffer_[toAddress(id)] > mp_.min_occupancy_log_ || md_.occupancy_buffer_persist_[toAddress(id)]) ? 1 : 0;  // SEV persistent
++    return (md_.occupancy_buffer_[toAddress(id)] > mp_.min_occupancy_log_ || md_.occupancy_buffer_persist_[toAddress(id)]) ? 1 : 0;  // persistent
+ }
+ 
+ inline bool GridMap::isInMap(const Eigen::Vector3d& pos)
+diff --git a/planner/plan_env/src/library/grid_map.cpp b/planner/plan_env/src/library/grid_map.cpp
+index cf43721..5a6fe27 100755
+--- a/planner/plan_env/src/library/grid_map.cpp
++++ b/planner/plan_env/src/library/grid_map.cpp
+@@ -63,7 +63,7 @@ void GridMap::initMap(rclcpp::Node::SharedPtr node)
+     node_->declare_parameter("grid_map/virtual_ceil_yp", -0.1);
+     node_->declare_parameter("grid_map/virtual_ceil_yn", -0.1);
+     node_->declare_parameter("grid_map/show_occ_time", false);
+-    node_->declare_parameter("grid_map/persistent_obstacles", true);  // SEV 2026-12-02
++    node_->declare_parameter("grid_map/persistent_obstacles", true);  // 2026-12-02
+     node_->declare_parameter("grid_map/pose_type", 1);
+     node_->declare_parameter("grid_map/frame_id", "world");
+     node_->declare_parameter("grid_map/local_map_margin", 1);
+@@ -141,11 +141,11 @@ void GridMap::initMap(rclcpp::Node::SharedPtr node)
+ 
+     md_.occupancy_buffer_ = vector<double>(buffer_size, mp_.clamp_min_log_ - mp_.unknown_flag_);
+     md_.occupancy_buffer_inflate_ = vector<char>(buffer_size, 0);
+-    // SEV 2026-12-02 persistent obstacle memory over the whole map (never cleared)
++    // 2026-12-02 persistent obstacle memory over the whole map (never cleared)
+     node_->get_parameter("grid_map/persistent_obstacles", mp_.persistent_obstacles_);
+     md_.occupancy_buffer_persist_ = vector<char>(buffer_size, 0);
+     md_.occupancy_buffer_persist_inflate_ = vector<char>(buffer_size, 0);
+-    RCLCPP_INFO(node_->get_logger(), "[grid_map] SEV persistent obstacle layer %s (%d voxels)",
++    RCLCPP_INFO(node_->get_logger(), "[grid_map] persistent obstacle layer %s (%d voxels)",
+                 mp_.persistent_obstacles_ ? "ON" : "OFF", buffer_size);
+ 
+     md_.count_hit_and_miss_ = vector<short>(buffer_size, 0);
+@@ -695,7 +695,7 @@ void GridMap::clearAndInflateLocalMap()
+                 if (md_.occupancy_buffer_[toAddress(x, y, z)] > mp_.min_occupancy_log_)
+                 {
+                     inflatePoint(Eigen::Vector3i(x, y, z), inf_step, inf_pts);
+-                    // SEV 2026-12-02: first time this cell is seen occupied -> remember it forever
++                    // 2026-12-02: first time this cell is seen occupied -> remember it forever
+                     const int adr0 = toAddress(x, y, z);
+                     const bool new_persist = mp_.persistent_obstacles_ && !md_.occupancy_buffer_persist_[adr0];
+                     if (new_persist)
+@@ -726,7 +726,7 @@ void GridMap::clearAndInflateLocalMap()
+         int ceil_id = floor((mp_.virtual_ceil_height_ - mp_.map_origin_(2)) * mp_.resolution_inv_) - 1;
+         for (int x = md_.local_bound_min_(0); x <= md_.local_bound_max_(0); ++x)
+             for (int y = md_.local_bound_min_(1); y <= md_.local_bound_max_(1); ++y)
+-                // solid ceiling (SEV 2026-12-02): block every cell from the ceiling up, not one 10 cm layer
++                // solid ceiling (2026-12-02): block every cell from the ceiling up, not one 10 cm layer
+                 for (int z = max(ceil_id, 0); z < mp_.map_voxel_num_(2); ++z)
+                     md_.occupancy_buffer_inflate_[toAddress(x, y, z)] = 1;
+     }
+@@ -942,7 +942,7 @@ void GridMap::cloudCallback(const sensor_msgs::msg::PointCloud2::ConstPtr& img)
+         int ceil_id = floor((mp_.virtual_ceil_height_ - mp_.map_origin_(2)) * mp_.resolution_inv_) - 1;
+         for (int x = md_.local_bound_min_(0); x <= md_.local_bound_max_(0); ++x)
+             for (int y = md_.local_bound_min_(1); y <= md_.local_bound_max_(1); ++y)
+-                // solid ceiling (SEV 2026-12-02): block every cell from the ceiling up, not one 10 cm layer
++                // solid ceiling (2026-12-02): block every cell from the ceiling up, not one 10 cm layer
+                 for (int z = max(ceil_id, 0); z < mp_.map_voxel_num_(2); ++z)
+                     md_.occupancy_buffer_inflate_[toAddress(x, y, z)] = 1;
+     }
+@@ -1020,7 +1020,7 @@ void GridMap::publishMapInflate(bool all_info)
+             for (int z = min_cut(2); z <= max_cut(2); ++z)
+             {
+                 if (md_.occupancy_buffer_inflate_[toAddress(x, y, z)] == 0 &&
+-                    md_.occupancy_buffer_persist_inflate_[toAddress(x, y, z)] == 0)  // SEV persistent
++                    md_.occupancy_buffer_persist_inflate_[toAddress(x, y, z)] == 0)  // persistent
+                     continue;
+ 
+                 Eigen::Vector3d pos;
+-- 
+2.47.3
+
