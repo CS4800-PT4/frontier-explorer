@@ -73,7 +73,7 @@ ARGS = {
     'max_acc': ('0.5', 'EGO max acceleration (m/s^2); class demo keeps this gentle'),
     'inflation': ('0.4', 'EGO obstacle padding (m), EGO_INFLATION in the sim'),
     'ground': ('0.3', 'EGO keeps the drone above this (m), EGO_GROUND'),
-    'ceil': ('2.2', 'EGO virtual ceiling (m); above ~2 m takeoff hold'),
+    'ceil': ('2.5', 'EGO virtual ceiling (m); above ~2 m takeoff hold'),
     'depth_timeout': ('1.0', 'EGO stops after this long without depth/odom (s)'),
 }
 
