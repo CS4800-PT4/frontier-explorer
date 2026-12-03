@@ -9,7 +9,7 @@ source ~/ros2_ws/install/setup.bash
 source ~/ego_ws/install/setup.bash
 source ~/px4_ego_ws/install/setup.bash
 export GZ_WORLD=default_warehouse GZ_HEADLESS=1
-export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.0}
+export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.5}
 L=~/.ego_sim/warehouse_logs; rm -rf $L; mkdir -p $L
 DLL_FILE=~/.ego_sim/nav_dll_act_orig
 xy() { timeout 5 ros2 topic echo /mavros/local_position/odom --once --field pose.pose.position 2>/dev/null | awk '/^x:/{x=$2}/^y:/{y=$2}/^z:/{z=$2}END{if(x!="")printf "%.2f %.2f %.2f",x,y,z}'; }

@@ -1,0 +1,30 @@
+From dd1721e4e2920520cb24b798dd61fc88b641e017 Mon Sep 17 00:00:00 2001
+From: Sevren <sr2012evo@gmail.com>
+Date: Wed, 2 Dec 2026 23:25:04 -0800
+Subject: [PATCH] Raise the default virtual ceiling to 2.5 m
+
+The solid-ceiling band starts one 0.1 m cell below EGO_CEIL. With ground 0.3
+and ceiling 2.0 that is z = 1.90 m, so a 2 m takeoff hover (z about 1.93 to
+2.15) sits inside the band. 2.5 m moves the band to z = 2.40, giving +0.40 m
+at a 2.0 m hover and +0.25 m at the 2.15 m worst case. EGO_CEIL still
+overrides the fallback. Takeoff height is unchanged.
+---
+ planner/ego_planner/launch/advanced_param.launch.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/planner/ego_planner/launch/advanced_param.launch.py b/planner/ego_planner/launch/advanced_param.launch.py
+index 18f8b9e..c75d6d4 100755
+--- a/planner/ego_planner/launch/advanced_param.launch.py
++++ b/planner/ego_planner/launch/advanced_param.launch.py
+@@ -176,7 +176,7 @@ def generate_launch_description():
+             {'grid_map/min_ray_length': 0.1},
+             {'grid_map/max_ray_length': 4.5},
+             
+-            {'grid_map/virtual_ceil_height': float(os.environ.get('EGO_CEIL', 2.0))},
++            {'grid_map/virtual_ceil_height': float(os.environ.get('EGO_CEIL', 2.5))},
+             {'grid_map/visualization_truncate_height': 1.8},
+             {'grid_map/show_occ_time': False},
+             {'grid_map/pose_type': 2},
+-- 
+2.34.1
+

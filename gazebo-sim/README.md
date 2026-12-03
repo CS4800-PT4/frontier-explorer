@@ -99,7 +99,7 @@ During `tests/hw_profile_test.sh`, `tests/frontier_test.sh` (line 74) passes the
 
 - `GZ_WORLD=default_warehouse` (or `default` for the smaller EGO world)
 - `GZ_HEADLESS=1` (run Gazebo without GUI)
-- `EGO_INFLATION`, `EGO_GROUND`, `EGO_CEIL` (obstacle padding and vertical flight band; warehouse scripts default to `0.4`, `0.3`, `2.0`)
+- `EGO_INFLATION`, `EGO_GROUND`, `EGO_CEIL` (obstacle padding and vertical flight band; warehouse scripts default to `0.4`, `0.3`, `2.5`)
 
 ## Quick runs
 
