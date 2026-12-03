@@ -4,11 +4,14 @@
 if pgrep -f "[g]z sim|[b]in/px4 |[m]avros_node" >/dev/null; then
   echo "[demo] A simulation is already running. Stop it first: bash gazebo-sim/scripts/demo_stop.sh"; exit 1
 fi
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/ego_ws/install/setup.bash
-source ~/px4_ego_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
+source "$WS_ROOT"/ros2_ws/install/setup.bash
+source "$WS_ROOT"/ego_ws/install/setup.bash
+source "$WS_ROOT"/px4_ego_ws/install/setup.bash
 # Warehouse: shelves have open levels the planner would fly through or over. Keep it in a
 # 0.3-1.6 m band with 0.4 m obstacle padding (stock settings crashed into the shelves).
 if [ "$GZ_WORLD" = default_warehouse ]; then
@@ -53,7 +56,7 @@ sim_param() {  # name value file
 }
 
 echo "[demo] starting PX4 + Gazebo + MAVROS"
-ros2 launch ~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $L/C_px4.log 2>&1 &
+ros2 launch "$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $L/C_px4.log 2>&1 &
 sleep 45
 [ -s $DLL_FILE ] || ros2 param get --no-daemon /mavros/param NAV_DLL_ACT 2>/dev/null | grep -oE "[0-9]+$" > $DLL_FILE
 ros2 param set --no-daemon /mavros/param NAV_DLL_ACT 0 >/dev/null 2>&1   # no QGC needed; demo_stop.sh restores it

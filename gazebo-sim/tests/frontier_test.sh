@@ -10,11 +10,14 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)
 UAV="$REPO/uav-explorer"
 SIM_ROOT="$REPO/gazebo-sim"
 STEPS=${1:-5}
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/ego_ws/install/setup.bash
-source ~/px4_ego_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
+source "$WS_ROOT"/ros2_ws/install/setup.bash
+source "$WS_ROOT"/ego_ws/install/setup.bash
+source "$WS_ROOT"/px4_ego_ws/install/setup.bash
 export GZ_WORLD=default_warehouse GZ_HEADLESS=1
 export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.5}
 export EGO_DEPTH_TIMEOUT=${EGO_DEPTH_TIMEOUT:-3.0}   # rides out the ~2 s WSL stalls
@@ -57,14 +60,14 @@ cleanup() {
 trap cleanup EXIT
 
 echo "[frontier] settings: inflation=$EGO_INFLATION ground=$EGO_GROUND ceil=$EGO_CEIL depth_timeout=$EGO_DEPTH_TIMEOUT steps=$STEPS"
-SITL_LAUNCH=~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py
+SITL_LAUNCH="$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py
 BRIDGE_LOG=$L/D_bridge.log
 EXPL_LOG=$L/E_explorer.log
 if [ "$HW_PROFILE" = 1 ]; then
   # The hardware launch starts MAVROS and the XRCE agent itself, so run the sim without them
   SITL_LAUNCH=$L/px4_sitl_nolinks.launch.py
   sed -E 's/^(\s*)(mavros_start_cmd|micro_xrce_start_cmd),\s*$/\1# \2,/' \
-    ~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $SITL_LAUNCH
+    "$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $SITL_LAUNCH
   [ "$(grep -cE '^\s*# (mavros_start_cmd|micro_xrce_start_cmd),\s*$' $SITL_LAUNCH)" = 2 ] \
     || { echo "FAIL: could not take MAVROS and the XRCE agent out of the SITL launch"; exit 1; }
   BRIDGE_LOG=$L/H_hw.log; EXPL_LOG=$L/H_hw.log

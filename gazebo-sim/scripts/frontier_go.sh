@@ -4,8 +4,11 @@
 # Usage: bash gazebo-sim/scripts/frontier_go.sh [steps]     (default 1)
 # Exit: 0 = every goal reached, 1 = no goal to send, 2 = a goal was not reached in time
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
 source $REPO/install/setup.bash
 STEPS=${1:-1}
 xy() { timeout 5 ros2 topic echo /mavros/local_position/odom --once --field pose.pose.position 2>/dev/null | awk '/^x:/{x=$2}/^y:/{y=$2}/^z:/{z=$2}END{if(x!="")printf "%.2f %.2f %.2f",x,y,z}'; }

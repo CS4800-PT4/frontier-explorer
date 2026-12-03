@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Smoke test: launch PX4+Gazebo+MAVROS for ~100 s, check key topics, shut down.
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/ego_ws/install/setup.bash
-source ~/px4_ego_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
+source "$WS_ROOT"/ros2_ws/install/setup.bash
+source "$WS_ROOT"/ego_ws/install/setup.bash
+source "$WS_ROOT"/px4_ego_ws/install/setup.bash
 mkdir -p ~/.ego_sim
 Q="--qos-reliability best_effort"
 
-timeout 110 ros2 launch ~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > ~/.ego_sim/smoke.log 2>&1 &
+timeout 110 ros2 launch "$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > ~/.ego_sim/smoke.log 2>&1 &
 sleep 60
 
 echo "--- mavros odom:";  timeout 8 ros2 topic hz /mavros/local_position/odom 2>&1 | grep -m1 "average rate" || echo NO_ODOM

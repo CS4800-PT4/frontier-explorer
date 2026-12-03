@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Stops the demo and restores the PX4 settings it changed.
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
 # Restore a PX4 param the demo changed from its saved original; retries, skips the ROS CLI daemon
 restore_param() {  # name file
   local f=$2 v

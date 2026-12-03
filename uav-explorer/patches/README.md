@@ -28,6 +28,7 @@ Location: `uav-explorer/patches/`
 - `0001-Default-to-ego-world-optional-headless-Gazebo.patch` — Defaults to the EGO world and adds `GZ_HEADLESS` support.
 - `0002-Select-Gazebo-world-and-spawn-pose-from-the-environm.patch` — Selects the Gazebo world (e.g., `default_warehouse`) and spawn pose via environment variables.
 - `0003-Re-zero-EKF2-on-the-ground-after-Gazebo-settles.patch` — Adds a `TimerAction` to `px4_sitl_ros2.launch.py` that runs `~/PX4-Autopilot/launch/ekf_ground_rezero.sh` (installed by `2_user_setup.sh` from `gazebo-sim/scripts/`) to clear the SITL height bias.
+- `0004-Find-PX4-Gazebo-models-and-sim-scripts-under-WS_ROOT.patch` — `px4_sitl_ros2.launch.py` finds PX4, `$WS_ROOT/ros_proj/gazebo_start` and the Gazebo model store `$WS_ROOT/.simulation-gazebo` from `WS_ROOT` (or its own installed location) instead of `$HOME`.
 
 ### `mavros_colcon_ignore.txt` (Gazebo only)
 - Lists optional MAVROS sub-packages (`mavros_examples`, `mavros_msgs`, `test_mavros`, `tools`) skipped via `COLCON_IGNORE` when building MAVROS from source in simulation.
