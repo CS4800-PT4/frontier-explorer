@@ -74,4 +74,7 @@ apply_patches ~/px4_ego_ws/src/px4_ego px4_ego
 source ~/ego_ws/install/setup.bash
 ( cd ~/px4_ego_ws && colcon build --symlink-install )
 
+# --- Frontier explorer (this repo): exploration_manager (hardware/tests) + sim_exploration_manager ---
+( cd "$HERE/../.." && colcon build --base-paths uav-explorer/uav_frontier_exploration --symlink-install --packages-select uav_frontier_exploration )
+
 echo "=== Part 2 done. Verify with: bash "$HERE/../tests/e2e_test.sh" 4.0 2.0 ==="
