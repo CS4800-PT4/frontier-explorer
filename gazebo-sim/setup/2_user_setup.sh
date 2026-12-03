@@ -43,6 +43,8 @@ clone https://github.com/DongnanHu6556/ego-planner-ros2-sim.git ~/ego-planner-ro
 apply_patches ~/ego-planner-ros2-sim ego-planner-ros2-sim
 mkdir -p ~/PX4-Autopilot/launch ~/ros_proj/gazebo_start
 cp ~/ego-planner-ros2-sim/px4_sitl_ros2.launch.py ~/PX4-Autopilot/launch/
+# EKF2 ground re-zero (sim height-bias fix); px4_sitl_ros2.launch.py runs it via a TimerAction
+install -m 755 "$HERE/../scripts/ekf_ground_rezero.sh" ~/PX4-Autopilot/launch/ekf_ground_rezero.sh
 cp ~/ego-planner-ros2-sim/simulation-gazebo ~/ego-planner-ros2-sim/depth_gz_bridge.py ~/ros_proj/gazebo_start/
 chmod +x ~/ros_proj/gazebo_start/simulation-gazebo ~/ros_proj/gazebo_start/depth_gz_bridge.py
 

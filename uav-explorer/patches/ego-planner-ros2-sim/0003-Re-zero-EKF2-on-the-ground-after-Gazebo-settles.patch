@@ -1,0 +1,47 @@
+From 611a31780ce475171541199576052fdab99e421c Mon Sep 17 00:00:00 2001
+From: Sevren <sr2012evo@gmail.com>
+Date: Wed, 2 Dec 2026 22:58:44 -0800
+Subject: [PATCH] Re-zero EKF2 on the ground after Gazebo settles
+
+Sim-only fix for the PX4 SITL height bias: Gazebo's startup stutter makes EKF2
+latch a bad baro offset, so local z reads about -2 m on the ground. A
+TimerAction runs ~/PX4-Autopilot/launch/ekf_ground_rezero.sh 10 s after launch.
+That script (installed from frontier-explorer gazebo-sim/scripts/) settles for
+15 s and restarts EKF2 only if the vehicle is disarmed and dist_bottom < 0.3 m.
+---
+ px4_sitl_ros2.launch.py | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/px4_sitl_ros2.launch.py b/px4_sitl_ros2.launch.py
+index 8f0e678..51cade5 100644
+--- a/px4_sitl_ros2.launch.py
++++ b/px4_sitl_ros2.launch.py
+@@ -1,5 +1,5 @@
+ from launch import LaunchDescription
+-from launch.actions import ExecuteProcess, DeclareLaunchArgument, IncludeLaunchDescription
++from launch.actions import ExecuteProcess, DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
+ from launch.substitutions import LaunchConfiguration
+ from launch_ros.actions import Node
+ from launch.launch_description_sources import PythonLaunchDescriptionSource
+@@ -138,12 +138,18 @@ def generate_launch_description():
+         output='screen'
+     )
+ 
++    # sim-only height fix: re-zero EKF2 on the ground once Gazebo has settled
++    ekf_rezero = TimerAction(period=10.0, actions=[ExecuteProcess(
++        cmd=['bash', os.path.join(PX4_DIR, 'launch/ekf_ground_rezero.sh')],
++        output='screen')])
++
+     return LaunchDescription([
+         mavros_start_cmd,
+         gazebo_simulation_cmd,
+         px4_instance0,
+         # px4_instance1,
+         micro_xrce_start_cmd,
++        ekf_rezero,
+         # lidar_point_bridge_node,
+         depth_bridge_node,
+         best_effort_depth_img_pub,
+-- 
+2.34.1
+

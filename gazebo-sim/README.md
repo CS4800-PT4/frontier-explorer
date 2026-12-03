@@ -16,6 +16,7 @@ gazebo-sim/
 ├── scripts/                           # Interactive demos and runtime control helpers
 │   ├── demo.sh
 │   ├── demo_stop.sh
+│   ├── ekf_ground_rezero.sh
 │   ├── frontier_demo.sh
 │   ├── frontier_go.sh
 │   ├── kill_all.sh
@@ -63,6 +64,7 @@ bash gazebo-sim/setup/2_user_setup.sh
 - `frontier_go.sh` — Calls `/frontier/go_best` and waits for arrival in a loop (`bash gazebo-sim/scripts/frontier_go.sh 5`).
 - `demo.sh` — Base GUI Gazebo + RViz click-to-fly demo (`2D Goal Pose`), auto-takeoff, and offboard entry.
 - `demo_stop.sh` — Cleanly stops the simulation and restores temporary PX4 parameters changed by `demo.sh`.
+- `ekf_ground_rezero.sh` — Sim-only PX4 height-bias fix. `setup/2_user_setup.sh` installs it to `~/PX4-Autopilot/launch/`; `px4_sitl_ros2.launch.py` runs it 10 s after launch. It settles 15 s, then restarts EKF2 only if disarmed and `dist_bottom < 0.3` m.
 - `kill_all.sh` — Force-kills all Gazebo/PX4/ROS simulation processes if `demo_stop.sh` hangs.
 - `restart_planner.sh` — Hot-restarts only EGO-Planner while Gazebo and PX4 stay running.
 - `launch_all.sh` — Optional WSL/Windows Terminal tab launcher (WSL-only; not used on native Linux).
