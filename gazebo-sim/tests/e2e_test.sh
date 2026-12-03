@@ -10,7 +10,7 @@ source ~/px4_ego_ws/install/setup.bash
 # Warehouse: shelves have open levels the planner would fly through or over. Keep it in a
 # 0.3-1.6 m band with 0.4 m obstacle padding (stock settings crashed into the shelves).
 if [ "$GZ_WORLD" = default_warehouse ]; then
-  export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-1.6}
+  export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.0}
 fi
 export GZ_HEADLESS=1   # no Gazebo GUI: test runs anywhere, even without a display
 L=~/.ego_sim/e2e_logs; mkdir -p $L

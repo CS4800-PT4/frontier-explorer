@@ -15,6 +15,8 @@ Location: `uav-explorer/patches/`
 - `0006-Enlarge-the-A-search-pool-to-200x200x80.patch` — `ego_planner` `planner_manager.cpp`: A* pool 100³ → 200×200×80 (±10 m xy, ±4 m z); the persistent layer was tuned with this size.
 - `0007-Default-obstacle-inflation-to-0.40-m.patch` — `advanced_param.launch.py`: `EGO_INFLATION` fallback 0.19 → 0.40 (4 cells; opens warehouse aisles wider than ~0.9 m).
 - `0008-Widen-the-default-map-to-48-m-in-x-for-the-warehouse.patch` — `single_uav_gazebo.launch.py`: `map_size_x` 40 → 48 m (sim launch only).
+- `0009-Default-ground-to-0.3-m-and-ceiling-to-2.0-m.patch` — `advanced_param.launch.py`: `EGO_GROUND` fallback −0.01 → 0.3 and `EGO_CEIL` fallback 2.9 → 2.0 (team sim defaults).
+- `0010-Make-the-virtual-ceiling-solid.patch` — `plan_env` `grid_map.cpp`: blocks every cell from the virtual ceiling up, not one 0.1 m layer. The band starts one cell below `EGO_CEIL` (z = 1.9 m for ground 0.3 / ceiling 2.0), so takeoff/hover height must stay below it.
 
 ### `px4_ego/` (Jetson + Gazebo)
 - `0001-Subscribe-to-vehicle_status_v4-for-PX4-1.17.patch` — Subscribes to the updated PX4 `vehicle_status` topic format.

@@ -16,7 +16,7 @@ source ~/ros2_ws/install/setup.bash
 source ~/ego_ws/install/setup.bash
 source ~/px4_ego_ws/install/setup.bash
 export GZ_WORLD=default_warehouse GZ_HEADLESS=1
-export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-1.6}
+export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.0}
 export EGO_DEPTH_TIMEOUT=${EGO_DEPTH_TIMEOUT:-3.0}   # rides out the ~2 s WSL stalls
 if pgrep -f "[g]z sim|[b]in/px4 |[m]avros_node" >/dev/null; then
   echo "FAIL: a simulation is already running. Stop it first: bash gazebo-sim/scripts/demo_stop.sh"; exit 1
