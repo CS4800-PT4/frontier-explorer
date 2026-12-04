@@ -44,6 +44,26 @@ The sim scripts find `WS_ROOT` themselves through `gazebo-sim/ws_root.sh`. The i
 
 ## 2. One-time setup
 
+### On the Jetson: one command
+
+On the Jetson (arm64), `setup/jetson_sim_setup.sh` does steps 2 to 4 below plus the arm64 extras. It
+builds `ros_gz_bridge` for Harmonic from source into `$WS_ROOT/ros_gz_ws`, since
+`ros-humble-ros-gzharmonic` is amd64-only. `ws_root.sh` then sources that workspace, so the sim
+scripts and tests find it without extra steps. The setup also reuses the hardware build's `ros2_ws`,
+XRCE agent and apt MAVROS, and builds 2 jobs at a time so the 8 GB board doesn't run out of memory.
+Run the hardware setup (`00_bootstrap.sh`) first. Setup takes about 1.5 to 2 hours, is safe to
+re-run, and skips steps that are already done.
+
+```bash
+bash "$REPO"/gazebo-sim/setup/jetson_sim_setup.sh 2>&1 | tee ~/jetson_sim_setup.log
+# then, from a terminal on the Jetson's desktop (over SSH: export DISPLAY=:0 first)
+bash "$REPO"/gazebo-sim/tests/smoke.sh
+bash "$REPO"/gazebo-sim/tests/e2e_test.sh 4.0 2.0
+bash "$REPO"/gazebo-sim/tests/frontier_test.sh 3
+```
+
+If a build gets "Killed" (out of memory), re-run with `JOBS=1`. On a PC, use the steps below instead.
+
 **Step 1 — ROS 2 Humble + MAVROS** (skip if already installed, e.g. by the Jetson `00_bootstrap.sh`):
 
 ```bash
@@ -257,7 +277,8 @@ gazebo-sim/
 ```
 
 ### `setup/`
-- `1_sudo_install.sh` — Installs Gazebo Harmonic, `ros-humble-ros-gzharmonic`, and simulation apt packages.
+- `1_sudo_install.sh` — Installs Gazebo Harmonic, `ros-humble-ros-gzharmonic` (just `gz-harmonic` on arm64, where that package doesn't exist), and simulation apt packages.
+- `jetson_sim_setup.sh` — Jetson (arm64) one-command setup: Gazebo, `ros_gz_bridge` from source, PX4 SITL, then `1_sudo_install.sh` and `2_user_setup.sh` (see "On the Jetson" above).
 - `2_user_setup.sh` — Clones and patches sim workspaces (`../uav-explorer/patches/`), builds EGO/MAVROS/`px4_ego` under `$WS_ROOT`, and runs `warehouse_setup.sh`.
 - `warehouse_setup.sh` — Downloads warehouse Gazebo Fuel models, adds mesh collisions, and copies `worlds/default_warehouse.sdf` into `$WS_ROOT/.simulation-gazebo`.
 

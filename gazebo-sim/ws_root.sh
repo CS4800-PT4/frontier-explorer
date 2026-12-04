@@ -15,3 +15,13 @@ FRONTIER_REPO="${FRONTIER_REPO:-$(cd "$_FE_WS_HELPER_DIR/.." && pwd)}"
 export FRONTIER_REPO
 export WS_ROOT="${WS_ROOT:-$(cd "$FRONTIER_REPO/.." && pwd)}"
 unset _FE_WS_HELPER_DIR
+
+# arm64 (Jetson): ros-humble-ros-gzharmonic is amd64-only, so setup/jetson_sim_setup.sh builds
+# ros_gz_bridge for Harmonic from source into $WS_ROOT/ros_gz_ws. Sourcing it here puts it in
+# every sim script and test. A workspace sourced before /opt/ros/humble stays ahead of it, so the
+# scripts' own "source /opt/ros/humble/setup.bash" afterwards doesn't hide it.
+if [ -f "$WS_ROOT/ros_gz_ws/install/setup.bash" ]; then
+  export GZ_VERSION=harmonic
+  # shellcheck disable=SC1091
+  source "$WS_ROOT/ros_gz_ws/install/setup.bash"
+fi
