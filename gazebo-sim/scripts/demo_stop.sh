@@ -3,6 +3,7 @@
 # WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
 # shellcheck disable=SC1091
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 source /opt/ros/humble/setup.bash
 source "$WS_ROOT"/mavros_ws/install/setup.bash
 # Restore a PX4 param the demo changed from its saved original; retries, skips the ROS CLI daemon
@@ -28,6 +29,6 @@ pkill -f "[p]x4_sitl_ros2.launch"; pkill -f "[s]ingle_uav_gazebo.launch"; pkill 
 pkill -f "[o]ffboard_control_test"; pkill -f "[m]avros_node"; pkill -f "[M]icroXRCEAgent"; pkill -f "[b]in/px4 "
 pkill -f "[e]go_planner_node"; pkill -f "[t]raj_server"; pkill -f "[d]epth_gz_bridge"; pkill -f "[p]arameter_bridge"; pkill -f "[s]tatic_transform_publisher"
 pkill -f "[r]os2 topic echo /goal_pose"; pkill -f "[b]ash .*frontier_go.sh"; pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"; pkill -f "[l]ib/sim_frontier_exploration/sim_exploration_manager"; pkill -f "[r]un sim_frontier_exploration sim_exploration_manager"
-pkill -f "[h]ardware.launch.py"; pkill -f "[f]ake_zed.py"; pkill -f "[l]ib/frontier_explorer/vision_relay"; pkill -f "[l]ib/frontier_explorer/extrinsic_node"
+pkill -f "[h]ardware.launch.py"; pkill -f "[f]ake_zed.py"; pkill -f "[l]ib/uav_frontier_exploration/vision_relay"; pkill -f "[l]ib/uav_frontier_exploration/extrinsic_node"
 sleep 3
 pgrep -af "[g]z sim|[m]avros_node|[b]in/px4 |[r]viz2|[e]go_planner_node" || echo "all stopped"

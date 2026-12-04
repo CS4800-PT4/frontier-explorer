@@ -58,8 +58,12 @@ fi
 [ "$(id -u)" != 0 ] || die "Run as your normal user, not with sudo (it asks for your password when it needs it)."
 [ -f /opt/ros/humble/setup.bash ] || die "No ROS 2 Humble. Run the hardware setup first: bash uav-explorer/jetson-runner/00_bootstrap.sh"
 
+# keep ros_gz_ws out of this environment, so 2_user_setup.sh doesn't bake it into the
+# ego_ws / px4_ego_ws / repo builds the hardware shares (the final check turns it back on)
+export FE_SKIP_ROS_GZ=1
 # shellcheck disable=SC1091
 source "$HERE/../ws_root.sh"
+fe_sim_hw_guard   # don't rebuild ego_ws / px4_ego_ws under a running flight stack
 # shellcheck disable=SC1091
 source /opt/ros/humble/setup.bash
 echo "=== [jetson-sim] arch $(uname -m), repo $FRONTIER_REPO, WS_ROOT $WS_ROOT, $JOBS build jobs"
@@ -95,9 +99,11 @@ else
   if apt_ok; then
     [ -f /etc/ros/rosdep/sources.list.d/20-default.list ] || sudo rosdep init
     rosdep update --rosdistro humble
-    # only the bridge and its message package; -r keeps going past a key that has no arm64 package
+    # only the bridge and its message package. A key with no arm64 package shouldn't stop the
+    # setup; the build right after shows if something it needs is really missing.
     rosdep install -r -y -i --rosdistro humble \
-      --from-paths "$RGZ/src/ros_gz/ros_gz_bridge" "$RGZ/src/ros_gz/ros_gz_interfaces"
+      --from-paths "$RGZ/src/ros_gz/ros_gz_bridge" "$RGZ/src/ros_gz/ros_gz_interfaces" \
+      || echo "!!! rosdep couldn't install every ros_gz dependency; trying the build anyway"
   fi
   ( cd "$RGZ" && colcon build --packages-up-to ros_gz_bridge \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF )
@@ -136,7 +142,15 @@ if [ -d "$PX4" ] && [ ! -d "$PX4/.git" ]; then
   mv "$PX4" "$PX4.before-clone.$$"
 fi
 [ -d "$PX4/.git" ] || git clone --recursive --branch "$PX4_TAG" https://github.com/PX4/PX4-Autopilot.git "$PX4"
-echo "PX4 at $(git -C "$PX4" describe --tags --always 2>/dev/null)"
+PX4_VER=$(git -C "$PX4" describe --tags --always 2>/dev/null || echo unknown)
+echo "PX4 at $PX4_VER"
+case $PX4_VER in
+  v1.15*) ;;
+  *) echo "!!! $PX4 is at $PX4_VER, not $PX4_TAG. The sim expects PX4 1.15 to match px4_msgs $PX4_MSGS_BRANCH."
+     echo "    Continuing; to switch: git -C $PX4 checkout $PX4_TAG && git -C $PX4 submodule update --init --recursive" ;;
+esac
+# an interrupted clone leaves a repo without the build system; say so instead of a confusing make error
+[ -f "$PX4/Makefile" ] || die "$PX4 looks like an interrupted clone (no Makefile). Move it aside and re-run."
 if apt_ok && [ ! -f "$WS_ROOT/.jetson_sim_px4_deps_done" ]; then
   # --no-nuttx: no flight-controller cross compiler. --no-sim-tools: Gazebo is installed above.
   if bash "$PX4/Tools/setup/ubuntu.sh" --no-nuttx --no-sim-tools; then
@@ -166,6 +180,7 @@ bash "$HERE/2_user_setup.sh"
 # --- check that everything the sim tests need is findable ---
 step "final check"
 set +e
+unset FE_SKIP_ROS_GZ
 # shellcheck disable=SC1091
 source "$HERE/../ws_root.sh"     # picks up ros_gz_ws now that it exists
 for ws in mavros_ws ros2_ws ego_ws px4_ego_ws; do

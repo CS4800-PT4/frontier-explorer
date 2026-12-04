@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Force-stop every piece of the sim stack (no param restore). Use when demo_stop.sh hangs.
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 pkill -9 -f "[d]emo.sh"; pkill -9 -f "[e]2e_test.sh"
 pkill -9 -f "[r]os2 launch"; pkill -9 -f "[s]imulation-gazebo"; pkill -9 -f "[g]z sim"
 pkill -9 -f "[r]viz2"; pkill -9 -f "[b]in/px4 "; pkill -9 -f "[m]avros_node"; pkill -9 -f "[M]icroXRCEAgent"

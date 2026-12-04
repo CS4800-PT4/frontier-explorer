@@ -13,6 +13,7 @@ STEPS=${1:-5}
 # WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
 # shellcheck disable=SC1091
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 source /opt/ros/humble/setup.bash
 source "$WS_ROOT"/mavros_ws/install/setup.bash
 source "$WS_ROOT"/ros2_ws/install/setup.bash
@@ -180,8 +181,8 @@ pgrep -f "[e]go_planner_node" >/dev/null || ALIVE="no (planner died)"
 pgrep -f "[o]ffboard_control_test" >/dev/null || ALIVE="no (offboard bridge died)"
 pgrep -f "[l]ib/uav_frontier_exploration/exploration_manager" >/dev/null || ALIVE="no (exploration_manager died)"
 if [ "$HW_PROFILE" = 1 ]; then
-  pgrep -f "[l]ib/frontier_explorer/vision_relay" >/dev/null || ALIVE="no (vision_relay died)"
-  pgrep -f "[l]ib/frontier_explorer/extrinsic_node" >/dev/null || ALIVE="no (extrinsic_node died)"
+  pgrep -f "[l]ib/uav_frontier_exploration/vision_relay" >/dev/null || ALIVE="no (vision_relay died)"
+  pgrep -f "[l]ib/uav_frontier_exploration/extrinsic_node" >/dev/null || ALIVE="no (extrinsic_node died)"
   pgrep -f "[m]avros_node" >/dev/null || ALIVE="no (MAVROS died)"
 fi
 GREW=$(awk -v a="$K0" -v b="${K1:-0}" 'BEGIN{print (b - a >= 20) ? "yes" : "no"}')

@@ -6,6 +6,7 @@
 # WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
 # shellcheck disable=SC1091
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 source /opt/ros/humble/setup.bash
 source "$WS_ROOT"/mavros_ws/install/setup.bash
 source "$WS_ROOT"/ros2_ws/install/setup.bash

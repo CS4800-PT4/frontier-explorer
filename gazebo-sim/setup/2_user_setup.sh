@@ -8,10 +8,25 @@ set -eo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 PATCHES=$(cd "$HERE/../../uav-explorer/patches" && pwd)
 # WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# FE_SKIP_ROS_GZ: don't bake the Jetson's ros_gz_ws into ego_ws / px4_ego_ws / the repo's install
+# (the hardware build sources those too); the sim scripts source ros_gz_ws themselves at run time
+export FE_SKIP_ROS_GZ=1
 # shellcheck disable=SC1091
 source "$HERE/../ws_root.sh"
 echo "=== repo: $FRONTIER_REPO   WS_ROOT: $WS_ROOT ==="
 source /opt/ros/humble/setup.bash
+
+# Jetson (8 GB): apt MAVROS instead of the source build, and 2 build jobs, unless the caller
+# (jetson_sim_setup.sh) already chose. Same idea as jetson-runner/02_build.sh. No change on a PC.
+CW=""
+if [ "$(uname -m)" = aarch64 ]; then
+  if [ -z "${MAVROS_FROM_APT:-}" ] && dpkg -s ros-humble-mavros >/dev/null 2>&1 \
+      && [ ! -d "$WS_ROOT"/mavros_ws/src/mavros ]; then
+    MAVROS_FROM_APT=1
+  fi
+  export MAKEFLAGS=${MAKEFLAGS:--j2}
+  [ -n "${COLCON_DEFAULTS_FILE:-}" ] || CW="--parallel-workers ${COLCON_WORKERS:-2}"
+fi
 
 clone() { local dir=${!#}; [ -d "$dir/.git" ] || git clone "$@"; }   # last arg = target dir
 
@@ -48,7 +63,7 @@ else
   clone --depth 1 --branch 2.15.1 https://github.com/mavlink/mavros.git "$WS_ROOT"/mavros_ws/src/mavros
   # mavros_msgs comes from apt (2.15.1); skip tests/examples
   touch "$WS_ROOT"/mavros_ws/src/mavros/{mavros_msgs,test_mavros,mavros_examples}/COLCON_IGNORE
-  ( cd "$WS_ROOT"/mavros_ws && MAKEFLAGS=${MAKEFLAGS:--j6} colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF )
+  ( cd "$WS_ROOT"/mavros_ws && MAKEFLAGS=${MAKEFLAGS:--j6} colcon build $CW --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF )
 fi
 
 # --- Sim repo (patched: ego world default, optional headless Gazebo, world/spawn selection) ---
@@ -78,18 +93,18 @@ source "$WS_ROOT"/ros2_ws/install/setup.bash
 mkdir -p "$WS_ROOT"/ego_ws/src
 clone https://github.com/DongnanHu6556/ego-swarm-ros2.git "$WS_ROOT"/ego_ws/src/ego-swarm-ros2
 apply_patches "$WS_ROOT"/ego_ws/src/ego-swarm-ros2 ego-swarm-ros2
-( cd "$WS_ROOT"/ego_ws && colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release )
+( cd "$WS_ROOT"/ego_ws && colcon build $CW --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release )
 
 # --- Offboard bridge (patched: vehicle_status_v4, PX4 1.15 local position topic) ---
 mkdir -p "$WS_ROOT"/px4_ego_ws/src
 clone https://github.com/DongnanHu6556/px4_ego.git "$WS_ROOT"/px4_ego_ws/src/px4_ego
 apply_patches "$WS_ROOT"/px4_ego_ws/src/px4_ego px4_ego
 source "$WS_ROOT"/ego_ws/install/setup.bash
-( cd "$WS_ROOT"/px4_ego_ws && colcon build --symlink-install )
+( cd "$WS_ROOT"/px4_ego_ws && colcon build $CW --symlink-install )
 
 # --- Explorers (this repo), both installed into $REPO/install ---
 #   uav_frontier_exploration: hardware exploration_manager (also used by the go_best frontier demo/tests)
 #   sim_frontier_exploration: sim_exploration_manager (warehouse sim explorer, gazebo-sim side)
-( cd "$HERE/../.." && colcon build --base-paths uav-explorer/uav_frontier_exploration gazebo-sim/sim_frontier_exploration --symlink-install --packages-select uav_frontier_exploration sim_frontier_exploration )
+( cd "$HERE/../.." && colcon build $CW --base-paths uav-explorer/uav_frontier_exploration gazebo-sim/sim_frontier_exploration --symlink-install --packages-select uav_frontier_exploration sim_frontier_exploration )
 
 echo "=== Part 2 done. Verify with: bash "$HERE/../tests/e2e_test.sh" 4.0 2.0 ==="

@@ -62,7 +62,16 @@ bash "$REPO"/gazebo-sim/tests/e2e_test.sh 4.0 2.0
 bash "$REPO"/gazebo-sim/tests/frontier_test.sh 3
 ```
 
-If a build gets "Killed" (out of memory), re-run with `JOBS=1`. On a PC, use the steps below instead.
+If a build gets "Killed" (out of memory), re-run with `JOBS=1`. After a `git pull`, re-run the same
+command; finished steps are skipped. On a PC, use the steps below instead.
+
+Two Jetson-only safety rules, both set in `ws_root.sh`:
+
+- The sim runs on its own ROS domain (`ROS_DOMAIN_ID=42`, change with `SIM_ROS_DOMAIN_ID`), so sim
+  commands can't reach a real flight stack. To watch a sim from another terminal, run
+  `export ROS_DOMAIN_ID=42` there first.
+- The sim scripts and tests refuse to run while the drone's stack (`04_run_stack.sh`) is up,
+  because their cleanup kills MAVROS, the XRCE agent and EGO by name. Stop the hardware stack first.
 
 **Step 1 — ROS 2 Humble + MAVROS** (skip if already installed, e.g. by the Jetson `00_bootstrap.sh`):
 
