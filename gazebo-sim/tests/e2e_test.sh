@@ -2,15 +2,19 @@
 # End-to-end headless test: sim + planner + bridge, takeoff, offboard, send a goal, check drone moved.
 # Usage: bash gazebo-sim/tests/e2e_test.sh [goal_x] [goal_y]
 GX=${1:-3.0}; GY=${2:-0.0}
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/ego_ws/install/setup.bash
-source ~/px4_ego_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
+source "$WS_ROOT"/ros2_ws/install/setup.bash
+source "$WS_ROOT"/ego_ws/install/setup.bash
+source "$WS_ROOT"/px4_ego_ws/install/setup.bash
 # Warehouse: shelves have open levels the planner would fly through or over. Keep it in a
 # 0.3-1.6 m band with 0.4 m obstacle padding (stock settings crashed into the shelves).
 if [ "$GZ_WORLD" = default_warehouse ]; then
-  export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-1.6}
+  export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.5}
 fi
 export GZ_HEADLESS=1   # no Gazebo GUI: test runs anywhere, even without a display
 L=~/.ego_sim/e2e_logs; mkdir -p $L
@@ -54,7 +58,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-ros2 launch ~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $L/C_px4.log 2>&1 &
+ros2 launch "$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $L/C_px4.log 2>&1 &
 sleep 45
 # No QGC in a headless test -> PX4 refuses to arm ("No connection to the GCS").
 # Temporarily disable the GCS-loss action for this run; cleanup() restores it.

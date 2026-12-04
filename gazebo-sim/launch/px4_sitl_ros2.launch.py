@@ -7,6 +7,36 @@ from ament_index_python.packages import get_package_share_directory
 
 import os
 
+# Workspace locations (2026-12-03). The sim setup (frontier-explorer gazebo-sim/setup/2_user_setup.sh)
+# puts every workspace under WS_ROOT, the directory that contains the frontier-explorer repo.
+# The patched copy is installed as <WS_ROOT>/PX4-Autopilot/launch/px4_sitl_ros2.launch.py, so:
+#   PX4_DIR  = PX4_DIR env, else $WS_ROOT/PX4-Autopilot (WS_ROOT env), else the PX4 tree this file is in, else ~/PX4-Autopilot
+#   WS_ROOT  = WS_ROOT env, else the parent of PX4_DIR, else ~
+# Gazebo models/worlds: $WS_ROOT/.simulation-gazebo ; sim scripts: $WS_ROOT/ros_proj/gazebo_start
+def _resolve_paths():
+    here = os.path.dirname(os.path.realpath(__file__))
+    px4 = os.environ.get('PX4_DIR')
+    if not px4 and os.environ.get('WS_ROOT'):
+        px4 = os.path.join(os.path.expanduser(os.environ['WS_ROOT']), 'PX4-Autopilot')
+    if not px4 and os.path.basename(here) == 'launch' and os.path.basename(os.path.dirname(here)) == 'PX4-Autopilot':
+        px4 = os.path.dirname(here)
+    if not px4:
+        px4 = os.path.expanduser('~/PX4-Autopilot')
+    px4 = os.path.abspath(os.path.expanduser(px4))
+    ws = os.environ.get('WS_ROOT')
+    if ws:
+        ws = os.path.abspath(os.path.expanduser(ws))
+    elif os.path.basename(px4) == 'PX4-Autopilot':
+        ws = os.path.dirname(px4)
+    else:
+        ws = os.path.expanduser('~')
+    return px4, ws
+
+PX4_DIR, WS_ROOT = _resolve_paths()
+SIM_STORE = os.path.join(WS_ROOT, '.simulation-gazebo')
+GAZEBO_START = os.path.join(WS_ROOT, 'ros_proj', 'gazebo_start')
+
+
 def generate_launch_description():
 
     # mavros start up
@@ -26,8 +56,7 @@ def generate_launch_description():
         output='screen'
     )
 
-    # acquire PX4 path
-    PX4_DIR = os.path.expanduser('~/PX4-Autopilot')
+    # PX4 path: module-level PX4_DIR (see _resolve_paths)
     PX4_BIN = os.path.join(PX4_DIR, 'build/px4_sitl_default/bin/px4')
 
     # 1st PX4 instance
@@ -68,14 +97,12 @@ def generate_launch_description():
             output='screen'
     )
 
-    # home path
-    home_dir = os.path.expanduser('~')
-
     # gazebo simulation startup script
     gazebo_simulation_cmd = ExecuteProcess(
         cmd=[
             'python3',
-            home_dir+'/ros_proj/gazebo_start/simulation-gazebo',
+            GAZEBO_START+'/simulation-gazebo',
+            '--model_store', SIM_STORE,
         ],
         output='screen'
     )
@@ -109,7 +136,7 @@ def generate_launch_description():
     best_effort_depth_img_pub = ExecuteProcess(
         cmd=[
             'python3',
-            home_dir+'/ros_proj/gazebo_start/depth_gz_bridge.py',
+            GAZEBO_START+'/depth_gz_bridge.py',
         ],
         output='screen'
     )
@@ -118,7 +145,7 @@ def generate_launch_description():
     best_effort_lidar_points_pub = ExecuteProcess(
         cmd=[
             'python3',
-            home_dir+'/ros_proj/gazebo_start/lidar_gz_bridge.py',
+            GAZEBO_START+'/lidar_gz_bridge.py',
         ],
         output='screen'
     )

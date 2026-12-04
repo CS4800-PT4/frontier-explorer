@@ -7,7 +7,10 @@
 # Usage: bash gazebo-sim/setup/warehouse_setup.sh   then   GZ_WORLD=default_warehouse bash gazebo-sim/scripts/demo.sh
 set -e
 SIM_ROOT=$(cd "$(dirname "$0")/.." && pwd)
-STORE=~/.simulation-gazebo
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$SIM_ROOT/ws_root.sh"
+STORE="$WS_ROOT"/.simulation-gazebo
 FUEL=~/.gz/fuel/fuel.gazebosim.org/openrobotics/models
 
 echo "[warehouse] downloading models from Gazebo Fuel"

@@ -10,13 +10,17 @@ REPO=$(cd "$(dirname "$0")/../.." && pwd)
 UAV="$REPO/uav-explorer"
 SIM_ROOT="$REPO/gazebo-sim"
 STEPS=${1:-5}
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/ego_ws/install/setup.bash
-source ~/px4_ego_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
+source "$WS_ROOT"/ros2_ws/install/setup.bash
+source "$WS_ROOT"/ego_ws/install/setup.bash
+source "$WS_ROOT"/px4_ego_ws/install/setup.bash
 export GZ_WORLD=default_warehouse GZ_HEADLESS=1
-export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-1.6}
+export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.5}
 export EGO_DEPTH_TIMEOUT=${EGO_DEPTH_TIMEOUT:-3.0}   # rides out the ~2 s WSL stalls
 if pgrep -f "[g]z sim|[b]in/px4 |[m]avros_node" >/dev/null; then
   echo "FAIL: a simulation is already running. Stop it first: bash gazebo-sim/scripts/demo_stop.sh"; exit 1
@@ -46,7 +50,7 @@ restore_param() {  # name file
 cleanup() {
   restore_param NAV_DLL_ACT $DLL_FILE
   restore_param COM_OF_LOSS_T $OFL_FILE
-  pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"
+  pkill -f "[l]ib/uav_frontier_exploration/exploration_manager"; pkill -f "[r]un uav_frontier_exploration exploration_manager"; pkill -f "[l]ib/sim_frontier_exploration/sim_exploration_manager"; pkill -f "[r]un sim_frontier_exploration sim_exploration_manager"
   pkill -f "[p]x4_sitl_ros2.launch"; pkill -f "[s]ingle_uav_gazebo.launch"; pkill -f "[o]ffboard_control_test"
   pkill -9 -f "[g]z sim"; pkill -f "[m]avros_node"; pkill -f "[M]icroXRCEAgent"; pkill -f "[b]in/px4 "
   pkill -f "[e]go_planner_node"; pkill -f "[t]raj_server"; pkill -f "[d]epth_gz_bridge"; pkill -f "[p]arameter_bridge"
@@ -57,14 +61,14 @@ cleanup() {
 trap cleanup EXIT
 
 echo "[frontier] settings: inflation=$EGO_INFLATION ground=$EGO_GROUND ceil=$EGO_CEIL depth_timeout=$EGO_DEPTH_TIMEOUT steps=$STEPS"
-SITL_LAUNCH=~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py
+SITL_LAUNCH="$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py
 BRIDGE_LOG=$L/D_bridge.log
 EXPL_LOG=$L/E_explorer.log
 if [ "$HW_PROFILE" = 1 ]; then
   # The hardware launch starts MAVROS and the XRCE agent itself, so run the sim without them
   SITL_LAUNCH=$L/px4_sitl_nolinks.launch.py
   sed -E 's/^(\s*)(mavros_start_cmd|micro_xrce_start_cmd),\s*$/\1# \2,/' \
-    ~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $SITL_LAUNCH
+    "$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $SITL_LAUNCH
   [ "$(grep -cE '^\s*# (mavros_start_cmd|micro_xrce_start_cmd),\s*$' $SITL_LAUNCH)" = 2 ] \
     || { echo "FAIL: could not take MAVROS and the XRCE agent out of the SITL launch"; exit 1; }
   BRIDGE_LOG=$L/H_hw.log; EXPL_LOG=$L/H_hw.log
@@ -177,8 +181,8 @@ pgrep -f "[e]go_planner_node" >/dev/null || ALIVE="no (planner died)"
 pgrep -f "[o]ffboard_control_test" >/dev/null || ALIVE="no (offboard bridge died)"
 pgrep -f "[l]ib/uav_frontier_exploration/exploration_manager" >/dev/null || ALIVE="no (exploration_manager died)"
 if [ "$HW_PROFILE" = 1 ]; then
-  pgrep -f "[l]ib/frontier_explorer/vision_relay" >/dev/null || ALIVE="no (vision_relay died)"
-  pgrep -f "[l]ib/frontier_explorer/extrinsic_node" >/dev/null || ALIVE="no (extrinsic_node died)"
+  pgrep -f "[l]ib/uav_frontier_exploration/vision_relay" >/dev/null || ALIVE="no (vision_relay died)"
+  pgrep -f "[l]ib/uav_frontier_exploration/extrinsic_node" >/dev/null || ALIVE="no (extrinsic_node died)"
   pgrep -f "[m]avros_node" >/dev/null || ALIVE="no (MAVROS died)"
 fi
 GREW=$(awk -v a="$K0" -v b="${K1:-0}" 'BEGIN{print (b - a >= 20) ? "yes" : "no"}')

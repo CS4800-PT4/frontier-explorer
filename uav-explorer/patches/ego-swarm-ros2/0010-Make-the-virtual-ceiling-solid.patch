@@ -1,0 +1,50 @@
+From 389463d3273ea12ea782b6a022183a9d3ca9fce3 Mon Sep 17 00:00:00 2001
+From: Sevren <sr2012evo@gmail.com>
+Date: Wed, 2 Dec 2026 23:07:50 -0800
+Subject: [PATCH 10/10] Make the virtual ceiling solid
+
+The virtual ceiling only blocked one 0.1 m layer at virtual_ceil_height, so
+A* could route above it. Block every cell from the ceiling layer to the top
+of the map in clearAndInflateLocalMap() and cloudCallback().
+
+Note: the band starts at ground + (floor((ceil - ground) / 0.1) - 1) * 0.1,
+e.g. z = 1.9 m for ground 0.3 / ceiling 2.0. A drone hovering at or above
+that height is reported as "in obstacle", so the takeoff height must stay
+below it.
+---
+ planner/plan_env/src/library/grid_map.cpp | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/planner/plan_env/src/library/grid_map.cpp b/planner/plan_env/src/library/grid_map.cpp
+index 6381805..cf43721 100755
+--- a/planner/plan_env/src/library/grid_map.cpp
++++ b/planner/plan_env/src/library/grid_map.cpp
+@@ -726,9 +726,9 @@ void GridMap::clearAndInflateLocalMap()
+         int ceil_id = floor((mp_.virtual_ceil_height_ - mp_.map_origin_(2)) * mp_.resolution_inv_) - 1;
+         for (int x = md_.local_bound_min_(0); x <= md_.local_bound_max_(0); ++x)
+             for (int y = md_.local_bound_min_(1); y <= md_.local_bound_max_(1); ++y)
+-            {
+-                md_.occupancy_buffer_inflate_[toAddress(x, y, ceil_id)] = 1;
+-            }
++                // solid ceiling (SEV 2026-12-02): block every cell from the ceiling up, not one 10 cm layer
++                for (int z = max(ceil_id, 0); z < mp_.map_voxel_num_(2); ++z)
++                    md_.occupancy_buffer_inflate_[toAddress(x, y, z)] = 1;
+     }
+ }
+ 
+@@ -942,9 +942,9 @@ void GridMap::cloudCallback(const sensor_msgs::msg::PointCloud2::ConstPtr& img)
+         int ceil_id = floor((mp_.virtual_ceil_height_ - mp_.map_origin_(2)) * mp_.resolution_inv_) - 1;
+         for (int x = md_.local_bound_min_(0); x <= md_.local_bound_max_(0); ++x)
+             for (int y = md_.local_bound_min_(1); y <= md_.local_bound_max_(1); ++y)
+-            {
+-                md_.occupancy_buffer_inflate_[toAddress(x, y, ceil_id)] = 1;
+-            }
++                // solid ceiling (SEV 2026-12-02): block every cell from the ceiling up, not one 10 cm layer
++                for (int z = max(ceil_id, 0); z < mp_.map_voxel_num_(2); ++z)
++                    md_.occupancy_buffer_inflate_[toAddress(x, y, z)] = 1;
+     }
+ }
+ 
+-- 
+2.34.1
+

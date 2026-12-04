@@ -4,10 +4,17 @@
 set -euo pipefail
 
 apt-get update
+# ros-humble-ros-gzharmonic is amd64-only. On arm64 (Jetson) install Gazebo Harmonic itself;
+# setup/jetson_sim_setup.sh then builds ros_gz_bridge from source.
+GZ_PKG=ros-humble-ros-gzharmonic
+if [ -z "$(apt-cache policy "$GZ_PKG" 2>/dev/null | sed -n 's/^ *Candidate: //p' | grep -v '(none)')" ]; then
+  echo "=== $GZ_PKG isn't available for $(dpkg --print-architecture); installing gz-harmonic (ros_gz gets built from source)"
+  GZ_PKG=gz-harmonic
+fi
 apt-get install -y \
   ros-humble-pcl-ros ros-humble-pcl-conversions ros-humble-cv-bridge \
   ros-humble-image-transport ros-humble-laser-geometry ros-humble-tf2-geometry-msgs \
-  ros-humble-ros-gzharmonic \
+  "$GZ_PKG" \
   ros-humble-mavlink ros-humble-mavros-msgs geographiclib-tools libgeographic-dev \
   python3-rosdep python3-vcstool ros-humble-diagnostic-updater ros-humble-angles \
   ros-humble-eigen-stl-containers ros-humble-message-filters \

@@ -9,7 +9,7 @@ Unified root directory for the UAV frontier exploration stack—hardware bring-u
 | `hardware.launch.py` | Single ROS 2 launch file that brings up the full Jetson stack (ZED wrapper, MAVROS, Micro XRCE-DDS agent, EGO-Planner, `px4_ego` offboard bridge, `extrinsic_node`, `vision_relay`, and optional `exploration_manager`). |
 | `jetson-runner/` | Numbered install, build, run, intrinsics capture, live-demo (`04`–`06`), and props-off `bench_check.sh` scripts for Jetson Orin Nano. See [jetson-runner/README.md](jetson-runner/README.md). |
 | `../gazebo-sim/` | Gazebo Harmonic + PX4 SITL setup, GUI/headless demos, warehouse world, and `hw_profile_test.sh` dry-run harness (at repo root). See [../gazebo-sim/README.md](../gazebo-sim/README.md). |
-| `uav_frontier_exploration/` | ROS 2 `ament_python` package containing `exploration_manager`, `extrinsic_node`, and `vision_relay`. See [uav_frontier_exploration/README.md](uav_frontier_exploration/README.md). |
+| `uav_frontier_exploration/` | ROS 2 `ament_python` package containing the hardware `exploration_manager` (upgraded 2026-12-03 with the sim explorer's logic; goals only on `/frontier/go_best` unless `auto_goals:=true`), `extrinsic_node`, and `vision_relay`. The sim explorer is the separate package `gazebo-sim/sim_frontier_exploration`. See [uav_frontier_exploration/README.md](uav_frontier_exploration/README.md). |
 | `config/` | ZED VGA parameter override (`zed_override.yaml`) and RViz layout (`rviz/frontier.rviz`). See [config/README.md](config/README.md). |
 | `patches/` | Upstream `git format-patch` series for `ego-swarm-ros2`, `px4_ego`, and `ego-planner-ros2-sim`. See [patches/README.md](patches/README.md). |
 

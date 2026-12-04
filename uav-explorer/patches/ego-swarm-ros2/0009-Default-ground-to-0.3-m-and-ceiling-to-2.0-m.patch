@@ -1,0 +1,38 @@
+From 4ffc5fd372ddb696b6065555dbf35f0071db2965 Mon Sep 17 00:00:00 2001
+From: Sevren <sr2012evo@gmail.com>
+Date: Wed, 2 Dec 2026 23:07:50 -0800
+Subject: [PATCH 09/10] Default ground to 0.3 m and ceiling to 2.0 m
+
+Team sim defaults are EGO_GROUND=0.3, EGO_CEIL=2.0, EGO_INFLATION=0.4.
+Make the launch-file fallbacks match so an unset environment gives the same
+map: ground_height -0.01 -> 0.3 (floor is not mapped as obstacle),
+virtual_ceil_height 2.9 -> 2.0. The env vars still override.
+---
+ planner/ego_planner/launch/advanced_param.launch.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/planner/ego_planner/launch/advanced_param.launch.py b/planner/ego_planner/launch/advanced_param.launch.py
+index 2c25498..18f8b9e 100755
+--- a/planner/ego_planner/launch/advanced_param.launch.py
++++ b/planner/ego_planner/launch/advanced_param.launch.py
+@@ -153,7 +153,7 @@ def generate_launch_description():
+             {'grid_map/obstacles_inflation': float(os.environ.get('EGO_INFLATION', 0.40))},
+             {'grid_map/odom_depth_timeout': float(os.environ.get('EGO_DEPTH_TIMEOUT', 1.0))},
+             {'grid_map/local_map_margin': 10},
+-            {'grid_map/ground_height': float(os.environ.get('EGO_GROUND', -0.01))},
++            {'grid_map/ground_height': float(os.environ.get('EGO_GROUND', 0.3))},
+             # camera parameter
+             {'grid_map/cx': cx},
+             {'grid_map/cy': cy},
+@@ -176,7 +176,7 @@ def generate_launch_description():
+             {'grid_map/min_ray_length': 0.1},
+             {'grid_map/max_ray_length': 4.5},
+             
+-            {'grid_map/virtual_ceil_height': float(os.environ.get('EGO_CEIL', 2.9))},
++            {'grid_map/virtual_ceil_height': float(os.environ.get('EGO_CEIL', 2.0))},
+             {'grid_map/visualization_truncate_height': 1.8},
+             {'grid_map/show_occ_time': False},
+             {'grid_map/pose_type': 2},
+-- 
+2.34.1
+

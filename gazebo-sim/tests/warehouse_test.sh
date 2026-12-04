@@ -3,13 +3,17 @@
 # the crates, to the far end, and back to the start. Pass = every goal reached and the planner
 # still running. Needs: bash gazebo-sim/setup/warehouse_setup.sh (done by 2_user_setup.sh).
 # Usage: bash gazebo-sim/tests/warehouse_test.sh      (EGO_* env vars override the warehouse settings)
+# WS_ROOT = directory that contains this repo (same rule as jetson-runner/02_build.sh); export WS_ROOT to override
+# shellcheck disable=SC1091
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../ws_root.sh"
+fe_sim_hw_guard   # stop if the drone's flight stack is running (see ws_root.sh)
 source /opt/ros/humble/setup.bash
-source ~/mavros_ws/install/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/ego_ws/install/setup.bash
-source ~/px4_ego_ws/install/setup.bash
+source "$WS_ROOT"/mavros_ws/install/setup.bash
+source "$WS_ROOT"/ros2_ws/install/setup.bash
+source "$WS_ROOT"/ego_ws/install/setup.bash
+source "$WS_ROOT"/px4_ego_ws/install/setup.bash
 export GZ_WORLD=default_warehouse GZ_HEADLESS=1
-export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-1.6}
+export EGO_INFLATION=${EGO_INFLATION:-0.4} EGO_GROUND=${EGO_GROUND:-0.3} EGO_CEIL=${EGO_CEIL:-2.5}
 L=~/.ego_sim/warehouse_logs; rm -rf $L; mkdir -p $L
 DLL_FILE=~/.ego_sim/nav_dll_act_orig
 xy() { timeout 5 ros2 topic echo /mavros/local_position/odom --once --field pose.pose.position 2>/dev/null | awk '/^x:/{x=$2}/^y:/{y=$2}/^z:/{z=$2}END{if(x!="")printf "%.2f %.2f %.2f",x,y,z}'; }
@@ -34,7 +38,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "[warehouse] settings: inflation=$EGO_INFLATION ground=$EGO_GROUND ceil=$EGO_CEIL depth_timeout=${EGO_DEPTH_TIMEOUT:-1.0}"
-ros2 launch ~/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $L/C_px4.log 2>&1 &
+ros2 launch "$WS_ROOT"/PX4-Autopilot/launch/px4_sitl_ros2.launch.py > $L/C_px4.log 2>&1 &
 sleep 45
 grep -aq "Gazebo world is ready" $L/C_px4.log || { echo "FAIL: PX4 never found the Gazebo world (see $L/C_px4.log)"; exit 1; }
 # No QGC in a headless test -> PX4 refuses to arm. Turn off the GCS-loss action (cleanup restores it).

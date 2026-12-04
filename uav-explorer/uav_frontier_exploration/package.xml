@@ -4,7 +4,7 @@
   <name>uav_frontier_exploration</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="sevren@todo.todo">sevren</maintainer>
+  <maintainer email="cs4800-pt4@todo.todo">CS4800 PT4</maintainer>
   <license>TODO: License declaration</license>
 
   <depend>rclpy</depend>
@@ -15,6 +15,7 @@
   <depend>rcl_interfaces</depend>      <!-- ParameterDescriptor for dynamic typing -->
   <depend>std_srvs</depend>            <!-- Trigger service for /frontier/go_best -->
   <depend>sensor_msgs</depend>         <!-- PointCloud2 (EGO map) and Image (depth) -->
+  <depend>sensor_msgs_py</depend>      <!-- point_cloud2 reader in exploration_manager.py -->
   <exec_depend>python3-numpy</exec_depend> <!-- MapView grid, ray sweep, cloud parsing -->
 
   <test_depend>ament_copyright</test_depend>
