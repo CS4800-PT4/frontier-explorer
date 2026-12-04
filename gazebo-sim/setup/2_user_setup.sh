@@ -19,7 +19,11 @@ source /opt/ros/humble/setup.bash
 # Jetson (8 GB): apt MAVROS instead of the source build, and 2 build jobs, unless the caller
 # (jetson_sim_setup.sh) already chose. Same idea as jetson-runner/02_build.sh. No change on a PC.
 CW=""
+EGO_PKGS=""
 if [ "$(uname -m)" = aarch64 ]; then
+  # The sim only launches ego_planner (ego_planner_node + traj_server), the same packages the
+  # hardware build makes, so skip the 14 simulator/util packages (SIM_EGO_ALL=1 builds them all)
+  [ "${SIM_EGO_ALL:-0}" = 1 ] || EGO_PKGS="--packages-up-to ego_planner quadrotor_msgs"
   if [ -z "${MAVROS_FROM_APT:-}" ] && dpkg -s ros-humble-mavros >/dev/null 2>&1 \
       && [ ! -d "$WS_ROOT"/mavros_ws/src/mavros ]; then
     MAVROS_FROM_APT=1
@@ -93,7 +97,7 @@ source "$WS_ROOT"/ros2_ws/install/setup.bash
 mkdir -p "$WS_ROOT"/ego_ws/src
 clone https://github.com/DongnanHu6556/ego-swarm-ros2.git "$WS_ROOT"/ego_ws/src/ego-swarm-ros2
 apply_patches "$WS_ROOT"/ego_ws/src/ego-swarm-ros2 ego-swarm-ros2
-( cd "$WS_ROOT"/ego_ws && colcon build $CW --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release )
+( cd "$WS_ROOT"/ego_ws && colcon build $CW $EGO_PKGS --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release )
 
 # --- Offboard bridge (patched: vehicle_status_v4, PX4 1.15 local position topic) ---
 mkdir -p "$WS_ROOT"/px4_ego_ws/src

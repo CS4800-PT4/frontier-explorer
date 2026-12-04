@@ -49,10 +49,17 @@ The sim scripts find `WS_ROOT` themselves through `gazebo-sim/ws_root.sh`. The i
 On the Jetson (arm64), `setup/jetson_sim_setup.sh` does steps 2 to 4 below plus the arm64 extras. It
 builds `ros_gz_bridge` for Harmonic from source into `$WS_ROOT/ros_gz_ws`, since
 `ros-humble-ros-gzharmonic` is amd64-only. `ws_root.sh` then sources that workspace, so the sim
-scripts and tests find it without extra steps. The setup also reuses the hardware build's `ros2_ws`,
-XRCE agent and apt MAVROS, and builds 2 jobs at a time so the 8 GB board doesn't run out of memory.
-Run the hardware setup (`00_bootstrap.sh`) first. Setup takes about 1.5 to 2 hours, is safe to
-re-run, and skips steps that are already done.
+scripts and tests find it without extra steps.
+
+To keep it short, the setup reuses what the hardware build already made: `ros2_ws`, the XRCE agent,
+apt MAVROS, and the EGO packages (on the Jetson the sim only builds the `ego_planner` packages it
+launches). It also clones PX4 shallow and lets PX4's build fetch only the submodules SITL needs.
+It asks for the sudo password once at the start, does all downloads and apt installs first, then
+runs the builds unattended. Every step prints how long it took. Builds use 2 jobs (`JOBS`) so the
+8 GB board doesn't run out of memory, except PX4, which uses 4 (`PX4_JOBS`).
+
+Run the hardware setup (`00_bootstrap.sh`) first. The setup is safe to re-run and skips steps that
+are already done.
 
 ```bash
 bash "$REPO"/gazebo-sim/setup/jetson_sim_setup.sh 2>&1 | tee ~/jetson_sim_setup.log

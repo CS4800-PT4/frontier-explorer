@@ -40,7 +40,8 @@ fi
 fe_sim_hw_guard() {
   [ "${SIM_ALLOW_WITH_HARDWARE:-0}" = 1 ] && return 0
   local hw
-  hw=$(pgrep -af "[M]icroXRCEAgent serial|[r]os2 launch .*hardware\.launch\.py" 2>/dev/null | grep -v "udp4" | head -1)
+  # "|| true": finding nothing is the normal case, and must not trip set -e / pipefail in callers
+  hw=$(pgrep -af "[M]icroXRCEAgent serial|[r]os2 launch .*hardware\.launch\.py" 2>/dev/null | grep -v "udp4" | head -1) || true
   if [ -n "$hw" ]; then
     echo "!!! The drone's hardware stack is running: $hw"
     echo "    Stop it first (Ctrl+C in its terminal). The sim scripts would kill its MAVROS / XRCE agent / EGO."
